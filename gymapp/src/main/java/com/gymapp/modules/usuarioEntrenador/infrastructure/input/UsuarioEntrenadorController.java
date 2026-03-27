@@ -18,17 +18,14 @@ public class UsuarioEntrenadorController {
 
     private final UsuarioEntrenadorService usuarioEntrenadorService;
 
-    // Usuario se vincula a su entrenador mediante el código
     @PostMapping("/vincularse")
     public ResponseEntity<UsuarioEntrenadorResponse> vincularse(
             @Valid @RequestBody VincularseRequest request,
             Authentication authentication) {
-        String usuarioId = authentication.getName();
-        UsuarioEntrenador vinculo = usuarioEntrenadorService.vincular(usuarioId, request.getCodigoAcceso());
+        UsuarioEntrenador vinculo = usuarioEntrenadorService.vincular(authentication.getName(), request.getCodigoAcceso());
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(vinculo));
     }
 
-    // Usuario consulta con qué entrenador está vinculado
     @GetMapping("/mi-entrenador")
     public ResponseEntity<UsuarioEntrenadorResponse> getMiEntrenador(Authentication authentication) {
         return usuarioEntrenadorService.findByUsuarioId(authentication.getName())
@@ -37,16 +34,9 @@ public class UsuarioEntrenadorController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Usuario se desvincula de su entrenador
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> desvincular(@PathVariable Integer id, Authentication authentication) {
-        boolean esPropio = usuarioEntrenadorService.findById(id)
-                .map(v -> v.getUsuarioId().equals(authentication.getName()))
-                .orElse(false);
-        if (!esPropio) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        usuarioEntrenadorService.desvincular(id);
+        usuarioEntrenadorService.desvincularIfOwner(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 

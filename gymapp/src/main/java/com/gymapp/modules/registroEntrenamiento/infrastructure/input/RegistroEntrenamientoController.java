@@ -63,10 +63,11 @@ public class RegistroEntrenamientoController {
 
     @PostMapping
     public ResponseEntity<RegistroEntrenamientoResponse> save(
-            @Valid @RequestBody RegistroEntrenamientoRequest request) {
+            @Valid @RequestBody RegistroEntrenamientoRequest request,
+            Authentication authentication) {
 
         RegistroEntrenamiento domain = registroEntrenamientoMapper.toDomain(request);
-        RegistroEntrenamiento saved = registroEntrenamientoService.save(domain);
+        RegistroEntrenamiento saved = registroEntrenamientoService.saveForUser(domain, authentication.getName());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(registroEntrenamientoMapper.toResponse(saved));
@@ -74,13 +75,7 @@ public class RegistroEntrenamientoController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id, Authentication authentication) {
-        boolean esPropio = registroEntrenamientoService.findById(id)
-                .map(r -> r.getUsuarioId().equals(authentication.getName()))
-                .orElse(false);
-        if (!esPropio) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        registroEntrenamientoService.delete(id);
+        registroEntrenamientoService.deleteIfOwner(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 }

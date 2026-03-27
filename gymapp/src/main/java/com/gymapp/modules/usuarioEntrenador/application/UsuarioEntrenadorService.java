@@ -6,9 +6,11 @@ import com.gymapp.modules.enums.EstadoEntrenador;
 import com.gymapp.modules.usuarioEntrenador.domain.model.UsuarioEntrenador;
 import com.gymapp.modules.usuarioEntrenador.domain.outport.UsuarioEntrenadorRepositoryPort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -50,7 +52,12 @@ public class UsuarioEntrenadorService {
         return repositoryPort.findByUsuarioId(usuarioId);
     }
 
-    public void desvincular(Integer id) {
+    public void desvincularIfOwner(Integer id, String usuarioId) {
+        UsuarioEntrenador existing = repositoryPort.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Vínculo no encontrado"));
+        if (!existing.getUsuarioId().equals(usuarioId)) {
+            throw new AccessDeniedException("No tienes permiso para eliminar este vínculo");
+        }
         repositoryPort.delete(id);
     }
 }

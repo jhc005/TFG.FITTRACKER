@@ -2,6 +2,15 @@ Lo que Firebase ya protege
 El login no es atacable por fuerza bruta desde tu app. Firebase bloquea cuentas automáticamente tras intentos fallidos y gestiona rate limiting de autenticación. Eso está cubierto sin que hagas nada.
 
 Vulnerabilidades reales ahora mismo
+2. Falta control de propiedad en DELETE/PUT por ID
+Cualquier usuario autenticado puede borrar registros que no son suyos si adivina el ID:
+
+DELETE /api/registros/{id} — no verifica que el registro sea tuyo
+DELETE /api/mi-dieta/{id} — igual
+DELETE /api/vinculacion/{id} — cualquier usuario puede desvincular a otro
+PUT/DELETE /api/ejercicios/{id} — un entrenador puede modificar ejercicios de otro entrenador
+PUT/DELETE /api/rutinas/{id} — mismo problema
+PUT/DELETE /api/recetas/{id} — mismo problema
 3. usuarioId en el body de registros
 POST /api/registros acepta el usuarioId en el cuerpo de la petición. Un usuario puede crear registros de entrenamiento a nombre de otro usuario simplemente poniendo su UID en el body.
 

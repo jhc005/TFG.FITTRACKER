@@ -5,7 +5,6 @@ import com.gymapp.modules.rutina.application.dto.RutinaRequest;
 import com.gymapp.modules.rutina.application.dto.RutinaResponse;
 import com.gymapp.modules.rutina.domain.model.Rutina;
 import com.gymapp.modules.rutina.infrastructure.mapper.RutinaMapper;
-import com.gymapp.modules.usuarioEntrenador.application.UsuarioEntrenadorService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +23,6 @@ public class RutinaController {
 
     private final RutinaService rutinaService;
     private final RutinaMapper rutinaMapper;
-    private final UsuarioEntrenadorService usuarioEntrenadorService;
 
     @GetMapping("/{id}")
     public ResponseEntity<RutinaResponse> findById(@PathVariable Integer id) {
@@ -34,7 +32,6 @@ public class RutinaController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Entrenador: lista sus propias rutinas
     @GetMapping("/mis-rutinas")
     public ResponseEntity<List<RutinaResponse>> findMisRutinas(Authentication authentication) {
         List<RutinaResponse> response = rutinaService.findByEntrenadorId(authentication.getName())
@@ -42,14 +39,13 @@ public class RutinaController {
         return ResponseEntity.ok(response);
     }
 
-    // Usuario/Entrenador: rutinas de un entrenador — verifica vínculo si es usuario
     @GetMapping("/entrenador/{entrenadorId}")
     public ResponseEntity<List<RutinaResponse>> findByEntrenador(@PathVariable String entrenadorId,
                                                                   Authentication authentication) {
-        if (!puedeVerContenido(entrenadorId, authentication)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        List<RutinaResponse> response = rutinaService.findByEntrenadorId(entrenadorId)
+        boolean esEntrenador = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ENTRENADOR"));
+        List<RutinaResponse> response = rutinaService
+                .findByEntrenadorIdForRequester(entrenadorId, authentication.getName(), esEntrenador)
                 .stream().map(rutinaMapper::toResponse).collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
@@ -67,38 +63,14 @@ public class RutinaController {
     public ResponseEntity<RutinaResponse> update(@PathVariable Integer id,
                                                  @Valid @RequestBody RutinaRequest request,
                                                  Authentication authentication) {
-        boolean esPropio = rutinaService.findById(id)
-                .map(r -> r.getCreadoPor().equals(authentication.getName()))
-                .orElse(false);
-        if (!esPropio) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
         Rutina domain = rutinaMapper.toDomain(request);
-        domain.setCreadoPor(authentication.getName());
-        Rutina updated = rutinaService.update(id, domain);
+        Rutina updated = rutinaService.updateIfOwner(id, domain, authentication.getName());
         return ResponseEntity.ok(rutinaMapper.toResponse(updated));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id, Authentication authentication) {
-        boolean esPropio = rutinaService.findById(id)
-                .map(r -> r.getCreadoPor().equals(authentication.getName()))
-                .orElse(false);
-        if (!esPropio) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        rutinaService.delete(id);
+        rutinaService.deleteIfOwner(id, authentication.getName());
         return ResponseEntity.noContent().build();
-    }
-
-    private boolean puedeVerContenido(String entrenadorId, Authentication authentication) {
-        boolean esEntrenador = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ENTRENADOR"));
-        if (esEntrenador) {
-            return authentication.getName().equals(entrenadorId);
-        }
-        return usuarioEntrenadorService.findByUsuarioId(authentication.getName())
-                .map(v -> v.getEntrenadorId().equals(entrenadorId))
-                .orElse(false);
     }
 }

@@ -4,9 +4,11 @@ import com.gymapp.modules.registroEntrenamiento.domain.model.RegistroEntrenamien
 import com.gymapp.modules.registroEntrenamiento.domain.output.RegistroEntrenamientoRepositoryPort;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -27,11 +29,17 @@ public class RegistroEntrenamientoService {
         return registroEntrenamientoRepositoryPort.findByUsuarioIdAndEjercicioId(usuarioId, ejercicioId);
     }
 
-    public RegistroEntrenamiento save(RegistroEntrenamiento registro) {
+    public RegistroEntrenamiento saveForUser(RegistroEntrenamiento registro, String usuarioId) {
+        registro.setUsuarioId(usuarioId);
         return registroEntrenamientoRepositoryPort.save(registro);
     }
 
-    public void delete(Integer id) {
+    public void deleteIfOwner(Integer id, String usuarioId) {
+        RegistroEntrenamiento existing = registroEntrenamientoRepositoryPort.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Registro no encontrado"));
+        if (!existing.getUsuarioId().equals(usuarioId)) {
+            throw new AccessDeniedException("No tienes permiso para eliminar este registro");
+        }
         registroEntrenamientoRepositoryPort.delete(id);
     }
 }
