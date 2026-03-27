@@ -1,7 +1,10 @@
 package com.gymapp.modules.rutina.application;
 
+import com.gymapp.modules.rutina.application.dto.RutinaRequest;
+import com.gymapp.modules.rutina.application.dto.RutinaResponse;
 import com.gymapp.modules.rutina.domain.model.Rutina;
 import com.gymapp.modules.rutina.domain.output.RutinaRepositoryPort;
+import com.gymapp.modules.rutina.infrastructure.mapper.RutinaMapper;
 import com.gymapp.modules.usuarioEntrenador.application.UsuarioEntrenadorService;
 
 import lombok.RequiredArgsConstructor;
@@ -10,7 +13,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -18,20 +20,27 @@ public class RutinaService {
 
     private final RutinaRepositoryPort rutinaRepositoryPort;
     private final UsuarioEntrenadorService usuarioEntrenadorService;
+    private final RutinaMapper rutinaMapper;
 
-    public Optional<Rutina> findById(Integer id) {
-        return rutinaRepositoryPort.findById(id);
+    public RutinaResponse findById(Integer id) {
+        Rutina rutina = rutinaRepositoryPort.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Rutina no encontrada"));
+
+        return rutinaMapper.toResponse(rutina);
     }
 
-    public List<Rutina> findAll() {
-        return rutinaRepositoryPort.findAll();
+    public List<RutinaResponse> findMisRutinas(String entrenadorId) {
+        return rutinaRepositoryPort.findByEntrenadorId(entrenadorId)
+                .stream()
+                .map(rutinaMapper::toResponse)
+                .toList();
     }
 
-    public List<Rutina> findByEntrenadorId(String entrenadorId) {
-        return rutinaRepositoryPort.findByEntrenadorId(entrenadorId);
-    }
+    public List<RutinaResponse> findByEntrenadorForRequester(
+            String entrenadorId,
+            String requesterId,
+            boolean esEntrenador) {
 
-    public List<Rutina> findByEntrenadorIdForRequester(String entrenadorId, String requesterId, boolean esEntrenador) {
         if (esEntrenador) {
             if (!requesterId.equals(entrenadorId)) {
                 throw new AccessDeniedException("Solo puedes ver tus propias rutinas");
@@ -40,33 +49,49 @@ public class RutinaService {
             String vinculado = usuarioEntrenadorService.findByUsuarioId(requesterId)
                     .map(v -> v.getEntrenadorId())
                     .orElseThrow(() -> new AccessDeniedException("No tienes entrenador vinculado"));
+
             if (!vinculado.equals(entrenadorId)) {
                 throw new AccessDeniedException("No tienes acceso al contenido de este entrenador");
             }
         }
-        return rutinaRepositoryPort.findByEntrenadorId(entrenadorId);
+
+        return rutinaRepositoryPort.findByEntrenadorId(entrenadorId)
+                .stream()
+                .map(rutinaMapper::toResponse)
+                .toList();
     }
 
-    public Rutina save(Rutina rutina) {
-        return rutinaRepositoryPort.save(rutina);
+    public RutinaResponse save(RutinaRequest request, String entrenadorId) {
+        Rutina domain = rutinaMapper.toDomain(request);
+        domain.setCreadoPor(entrenadorId);
+
+        Rutina saved = rutinaRepositoryPort.save(domain);
+        return rutinaMapper.toResponse(saved);
     }
 
-    public Rutina updateIfOwner(Integer id, Rutina rutina, String entrenadorId) {
+    public RutinaResponse update(Integer id, RutinaRequest request, String entrenadorId) {
         Rutina existing = rutinaRepositoryPort.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Rutina no encontrada"));
+
         if (!existing.getCreadoPor().equals(entrenadorId)) {
             throw new AccessDeniedException("No tienes permiso para modificar esta rutina");
         }
-        rutina.setCreadoPor(entrenadorId);
-        return rutinaRepositoryPort.update(id, rutina);
+
+        Rutina domain = rutinaMapper.toDomain(request);
+        domain.setCreadoPor(entrenadorId);
+
+        Rutina updated = rutinaRepositoryPort.update(id, domain);
+        return rutinaMapper.toResponse(updated);
     }
 
-    public void deleteIfOwner(Integer id, String entrenadorId) {
+    public void delete(Integer id, String entrenadorId) {
         Rutina existing = rutinaRepositoryPort.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Rutina no encontrada"));
+
         if (!existing.getCreadoPor().equals(entrenadorId)) {
             throw new AccessDeniedException("No tienes permiso para eliminar esta rutina");
         }
+
         rutinaRepositoryPort.delete(id);
     }
 }

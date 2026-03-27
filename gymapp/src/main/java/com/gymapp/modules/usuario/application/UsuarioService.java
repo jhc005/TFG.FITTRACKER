@@ -1,34 +1,47 @@
 package com.gymapp.modules.usuario.application;
 
+import com.gymapp.modules.usuario.application.dto.UsuarioRequest;
+import com.gymapp.modules.usuario.application.dto.UsuarioResponse;
 import com.gymapp.modules.usuario.domain.model.Usuario;
 import com.gymapp.modules.usuario.domain.outport.UsuarioRepositoryPort;
+import com.gymapp.modules.usuario.infrastructure.mapper.UsuarioMapper;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
 
     private final UsuarioRepositoryPort usuarioRepositoryPort;
+    private final UsuarioMapper usuarioMapper;
 
-    public Optional<Usuario> findById(String id) {
-        return usuarioRepositoryPort.findById(id);
+    public List<UsuarioResponse> findAll() {
+        return usuarioRepositoryPort.findAll()
+                .stream()
+                .map(usuarioMapper::toResponse)
+                .toList();
     }
 
-    public List<Usuario> findAll() {
-        return usuarioRepositoryPort.findAll();
+    public UsuarioResponse findById(String id) {
+        Usuario usuario = usuarioRepositoryPort.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id));
+
+        return usuarioMapper.toResponse(usuario);
     }
 
-    public Usuario save(Usuario usuario) {
-        return usuarioRepositoryPort.save(usuario);
+    public UsuarioResponse save(UsuarioRequest request) {
+        Usuario domain = usuarioMapper.toDomain(request);
+        Usuario saved = usuarioRepositoryPort.save(domain);
+        return usuarioMapper.toResponse(saved);
     }
 
-    public Usuario update(String id, Usuario usuario) {
-        return usuarioRepositoryPort.update(id, usuario);
+    public UsuarioResponse update(String id, UsuarioRequest request) {
+        Usuario domain = usuarioMapper.toDomain(request);
+        Usuario updated = usuarioRepositoryPort.update(id, domain);
+        return usuarioMapper.toResponse(updated);
     }
 
     public void delete(String id) {
