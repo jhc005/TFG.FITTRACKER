@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 
 import com.gymapp.modules.enums.NivelActividad;
 import com.gymapp.modules.enums.ObjetivoUsuario;
-import com.gymapp.modules.enums.RolUsuario;
 import com.gymapp.modules.enums.SexoUsuario;
 
 @Data
@@ -20,7 +19,6 @@ public class UsuarioResponse {
     private String id;
     private String nombre;
     private String fotoUrl;
-    private RolUsuario rol;
     private Float peso;
     private Float altura;
     private Integer edad;

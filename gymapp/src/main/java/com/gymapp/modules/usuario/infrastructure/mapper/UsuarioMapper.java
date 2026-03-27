@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class UsuarioMapper {
 
-    // Request -> Domain
     public Usuario toDomain(UsuarioRequest request) {
         if (request == null) return null;
 
@@ -18,7 +17,6 @@ public class UsuarioMapper {
                 .id(request.getId())
                 .nombre(request.getNombre())
                 .fotoUrl(request.getFotoUrl())
-                .rol(request.getRol())
                 .peso(request.getPeso())
                 .altura(request.getAltura())
                 .edad(request.getEdad())
@@ -29,7 +27,6 @@ public class UsuarioMapper {
                 .build();
     }
 
-    // Domain -> Response
     public UsuarioResponse toResponse(Usuario domain) {
         if (domain == null) return null;
 
@@ -37,7 +34,6 @@ public class UsuarioMapper {
                 .id(domain.getId())
                 .nombre(domain.getNombre())
                 .fotoUrl(domain.getFotoUrl())
-                .rol(domain.getRol())
                 .peso(domain.getPeso())
                 .altura(domain.getAltura())
                 .edad(domain.getEdad())
@@ -49,7 +45,6 @@ public class UsuarioMapper {
                 .build();
     }
 
-    // JPA -> Domain
     public Usuario toDomain(UsuarioJpaEntity entity) {
         if (entity == null) return null;
 
@@ -57,7 +52,6 @@ public class UsuarioMapper {
                 .id(entity.getId())
                 .nombre(entity.getNombre())
                 .fotoUrl(entity.getFotoUrl())
-                .rol(entity.getRol())
                 .peso(entity.getPeso())
                 .altura(entity.getAltura())
                 .edad(entity.getEdad())
@@ -69,7 +63,6 @@ public class UsuarioMapper {
                 .build();
     }
 
-    // Domain -> JPA
     public UsuarioJpaEntity toJpaEntity(Usuario domain) {
         if (domain == null) return null;
 
@@ -77,7 +70,6 @@ public class UsuarioMapper {
                 .id(domain.getId())
                 .nombre(domain.getNombre())
                 .fotoUrl(domain.getFotoUrl())
-                .rol(domain.getRol())
                 .peso(domain.getPeso())
                 .altura(domain.getAltura())
                 .edad(domain.getEdad())

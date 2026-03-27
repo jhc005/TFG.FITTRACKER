@@ -23,8 +23,8 @@ public class RutinaService {
         return rutinaRepositoryPort.findAll();
     }
 
-    public List<Rutina> findByUsuarioId(String usuarioId) {
-        return rutinaRepositoryPort.findByUsuarioId(usuarioId);
+    public List<Rutina> findByEntrenadorId(String entrenadorId) {
+        return rutinaRepositoryPort.findByEntrenadorId(entrenadorId);
     }
 
     public Rutina save(Rutina rutina) {

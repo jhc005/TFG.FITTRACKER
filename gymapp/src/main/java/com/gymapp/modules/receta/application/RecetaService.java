@@ -28,6 +28,10 @@ public class RecetaService {
         return recetaRepositoryPort.findByObjetivo(objetivo);
     }
 
+    public List<Receta> findByEntrenadorId(String entrenadorId) {
+        return recetaRepositoryPort.findByEntrenadorId(entrenadorId);
+    }
+
     public Receta save(Receta receta) {
         return recetaRepositoryPort.save(receta);
     }

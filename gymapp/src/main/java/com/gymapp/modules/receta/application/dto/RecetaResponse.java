@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RecetaResponse {
     private Integer id;
+    private String entrenadorId;
     private String nombre;
     private TipoReceta tipo;
     private ObjetivoReceta objetivoApto;

@@ -41,6 +41,13 @@ public class RecetaPersistenceAdapter implements RecetaRepositoryPort {
     }
 
     @Override
+    public List<Receta> findByEntrenadorId(String entrenadorId) {
+        return repository.findByEntrenadorId(entrenadorId).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Receta save(Receta receta) {
         RecetaJpaEntity entity = mapper.toJpaEntity(receta);
         return mapper.toDomain(repository.save(entity));

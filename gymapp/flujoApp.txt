@@ -1,0 +1,37 @@
+ahora que tenemos 3 roles te digo que va a poder hacer cada uno y cambias todo lo neesario en el backend de java el admin tendra un listado de todos los entrenadores validados y pendientes de validar con acceso a todos los datos de cada uno y podra descargarse los dcoumentos que suban, y siempre quedara la opcion de deshabilitar al cuenta del usuario en cualquier momento aunque ya haya sido acpetado previamente, el entrenador podra hacer todo lo que hacia el admin anteriormente crear rutinas gestionar dietas, crear nuevos ejercicios para añadir a las rutinas pero todo lo que añada solo lo podran ver los usuarios que esten anexos a el mediante un codigo que el entreanador les proporcionara ademas el entreandor podra ver en cada usuario qeu esta anexo a el los aountes que hace en los ejercicios como por ejemplo 100gk 10 reps , el usuario tendra acceso a todo lo dicho anteriormente y solo podra ver lo que sus entreandor le proporcione no podra ver cosas que añadan otros entreandores
+Esto vamos a implementarlo poco a poco vamos a empezar primero por la parte que inmiscuye a los administradores
+
+Flujo de la app por rol
+Admin
+Su cuenta existe directamente en la tabla admins (se inserta manualmente en BD, no hay registro público).
+Abre la app → inicia sesión con Firebase → tiene acceso al panel de administración.
+Ve la lista de entrenadores pendientes de validación (GET /api/admin/entrenadores/pendientes).
+Entra al detalle de cada uno (GET /api/admin/entrenadores/{id}) y revisa sus documentos (titulación, certificación, DNI...).
+Aprueba → el entrenador queda activo y su cuenta Firebase se habilita (PUT /api/admin/entrenadores/{id}/aprobar).
+Rechaza → el entrenador queda rechazado y su cuenta Firebase se deshabilita (PUT /api/admin/entrenadores/{id}/rechazar).
+En cualquier momento puede deshabilitar un entrenador ya activo si detecta irregularidades (PUT /api/admin/entrenadores/{id}/deshabilitar) o rehabilitarlo (PUT /api/admin/entrenadores/{id}/habilitar).
+Entrenador
+Descarga la app → crea una cuenta en Firebase.
+Se registra como entrenador enviando nombre y foto (POST /api/entrenadores) → queda en estado pendiente, no puede usar la app todavía.
+Sube sus documentos acreditativos (POST /api/documentos-entrenador).
+Espera a que el admin apruebe su cuenta.
+Una vez aprobado → inicia sesión → tiene acceso completo a su panel.
+Gestiona contenido:
+Crea ejercicios (POST /api/ejercicios) → solo sus usuarios los verán.
+Crea rutinas con esos ejercicios (POST /api/rutinas, POST /api/rutina-ejercicios).
+Crea recetas (POST /api/recetas).
+Comparte su código de acceso con sus clientes (el código se generó automáticamente al registrarse y está en su perfil).
+Monitoriza a sus usuarios:
+Ve la lista de usuarios vinculados (GET /api/entrenadores/mis-usuarios).
+Consulta los registros de entrenamiento de cada uno (GET /api/entrenadores/mis-usuarios/{usuarioId}/registros).
+Usuario
+Descarga la app → crea una cuenta en Firebase.
+Se registra como usuario enviando sus datos personales (POST /api/usuarios): peso, altura, edad, objetivo...
+Se vincula a su entrenador introduciendo el código que le ha dado (POST /api/vinculacion/vincularse) → queda ligado a ese entrenador.
+A partir de ahí ve el contenido de su entrenador:
+Ejercicios (GET /api/ejercicios/entrenador/{entrenadorId})
+Rutinas (GET /api/rutinas/entrenador/{entrenadorId})
+Recetas (GET /api/recetas/entrenador/{entrenadorId})
+Registra sus entrenamientos anotando peso y repeticiones por ejercicio (POST /api/registros).
+Planifica su dieta semanal añadiendo recetas de su entrenador a cada día (POST /api/mi-dieta).
+Registra su actividad diaria: pasos, kilómetros y calorías (POST /api/actividad-diaria).

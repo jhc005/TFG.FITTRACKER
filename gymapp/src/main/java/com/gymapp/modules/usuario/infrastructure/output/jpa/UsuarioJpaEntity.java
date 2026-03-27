@@ -9,7 +9,6 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import com.gymapp.modules.enums.NivelActividad;
 import com.gymapp.modules.enums.ObjetivoUsuario;
-import com.gymapp.modules.enums.RolUsuario;
 import com.gymapp.modules.enums.SexoUsuario;
 
 import java.time.LocalDateTime;
@@ -31,10 +30,6 @@ public class UsuarioJpaEntity {
 
     @Column(name = "foto_url")
     private String fotoUrl;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "rol")
-    private RolUsuario rol;
 
     @Column(name = "peso")
     private Float peso;

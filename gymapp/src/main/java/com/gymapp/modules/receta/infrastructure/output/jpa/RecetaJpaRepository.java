@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface RecetaJpaRepository extends JpaRepository<RecetaJpaEntity, Integer> {
     List<RecetaJpaEntity> findByObjetivoApto(ObjetivoReceta objetivo);
+    List<RecetaJpaEntity> findByEntrenadorId(String entrenadorId);
 }

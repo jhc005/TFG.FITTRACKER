@@ -23,6 +23,10 @@ public class EjercicioService {
         return ejercicioRepositoryPort.findAll();
     }
 
+    public List<Ejercicio> findByEntrenadorId(String entrenadorId) {
+        return ejercicioRepositoryPort.findByEntrenadorId(entrenadorId);
+    }
+
     public Ejercicio save(Ejercicio ejercicio) {
         return ejercicioRepositoryPort.save(ejercicio);
     }

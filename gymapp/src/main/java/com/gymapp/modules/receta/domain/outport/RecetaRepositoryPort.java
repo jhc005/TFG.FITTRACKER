@@ -10,6 +10,7 @@ public interface RecetaRepositoryPort {
     Optional<Receta> findById(Integer id);
     List<Receta> findAll();
     List<Receta> findByObjetivo(ObjetivoReceta objetivo);
+    List<Receta> findByEntrenadorId(String entrenadorId);
     Receta save(Receta receta);
     Receta update(Integer id, Receta receta);
     void delete(Integer id);

@@ -33,6 +33,13 @@ public class EjercicioPersistenceAdapter implements EjercicioRepositoryPort {
     }
 
     @Override
+    public List<Ejercicio> findByEntrenadorId(String entrenadorId) {
+        return repository.findByEntrenadorId(entrenadorId).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Ejercicio save(Ejercicio ejercicio) {
         EjercicioJpaEntity entity = mapper.toJpaEntity(ejercicio);
         return mapper.toDomain(repository.save(entity));

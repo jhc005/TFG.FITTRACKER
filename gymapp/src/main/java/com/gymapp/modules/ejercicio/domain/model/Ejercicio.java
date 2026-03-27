@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Ejercicio {
     private Integer id;
+    private String entrenadorId;
     private String nombre;
     private String videoUrl;
     private String descripcion;

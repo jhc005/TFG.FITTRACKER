@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class RecetaMapper {
 
-    // Request -> Domain
     public Receta toDomain(RecetaRequest request) {
         if (request == null) return null;
 
@@ -27,12 +26,12 @@ public class RecetaMapper {
                 .build();
     }
 
-    // Domain -> Response
     public RecetaResponse toResponse(Receta domain) {
         if (domain == null) return null;
 
         return RecetaResponse.builder()
                 .id(domain.getId())
+                .entrenadorId(domain.getEntrenadorId())
                 .nombre(domain.getNombre())
                 .tipo(domain.getTipo())
                 .objetivoApto(domain.getObjetivoApto())
@@ -45,12 +44,12 @@ public class RecetaMapper {
                 .build();
     }
 
-    // JPA -> Domain
     public Receta toDomain(RecetaJpaEntity entity) {
         if (entity == null) return null;
 
         return Receta.builder()
                 .id(entity.getId())
+                .entrenadorId(entity.getEntrenadorId())
                 .nombre(entity.getNombre())
                 .tipo(entity.getTipo())
                 .objetivoApto(entity.getObjetivoApto())
@@ -63,12 +62,12 @@ public class RecetaMapper {
                 .build();
     }
 
-    // Domain -> JPA
     public RecetaJpaEntity toJpaEntity(Receta domain) {
         if (domain == null) return null;
 
         return RecetaJpaEntity.builder()
                 .id(domain.getId())
+                .entrenadorId(domain.getEntrenadorId())
                 .nombre(domain.getNombre())
                 .tipo(domain.getTipo())
                 .objetivoApto(domain.getObjetivoApto())

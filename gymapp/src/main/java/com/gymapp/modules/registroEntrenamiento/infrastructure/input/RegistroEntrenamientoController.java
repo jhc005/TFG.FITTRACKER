@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,7 +26,12 @@ public class RegistroEntrenamientoController {
 
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<RegistroEntrenamientoResponse>> findByUsuarioId(
-            @PathVariable String usuarioId) {
+            @PathVariable String usuarioId,
+            Authentication authentication) {
+
+        if (!authentication.getName().equals(usuarioId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         List<RegistroEntrenamientoResponse> response = registroEntrenamientoService
                 .findByUsuarioId(usuarioId)
@@ -39,7 +45,12 @@ public class RegistroEntrenamientoController {
     @GetMapping("/usuario/{usuarioId}/ejercicio/{ejercicioId}")
     public ResponseEntity<List<RegistroEntrenamientoResponse>> findByUsuarioIdAndEjercicioId(
             @PathVariable String usuarioId,
-            @PathVariable Integer ejercicioId) {
+            @PathVariable Integer ejercicioId,
+            Authentication authentication) {
+
+        if (!authentication.getName().equals(usuarioId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         List<RegistroEntrenamientoResponse> response = registroEntrenamientoService
                 .findByUsuarioIdAndEjercicioId(usuarioId, ejercicioId)

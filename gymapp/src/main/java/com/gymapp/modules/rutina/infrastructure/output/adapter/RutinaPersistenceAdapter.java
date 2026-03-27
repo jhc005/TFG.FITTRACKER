@@ -33,8 +33,8 @@ public class RutinaPersistenceAdapter implements RutinaRepositoryPort {
     }
 
     @Override
-    public List<Rutina> findByUsuarioId(String usuarioId) {
-        return repository.findByCreadoPor(usuarioId).stream()
+    public List<Rutina> findByEntrenadorId(String entrenadorId) {
+        return repository.findByCreadoPor(entrenadorId).stream()
                 .map(mapper::toDomain)
                 .collect(Collectors.toList());
     }

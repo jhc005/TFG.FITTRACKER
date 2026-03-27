@@ -22,6 +22,9 @@ public class RecetaJpaEntity {
     @Column(name = "id")
     private Integer id;
 
+    @Column(name = "entrenador_id")
+    private String entrenadorId;
+
     @Column(name = "nombre")
     private String nombre;
 

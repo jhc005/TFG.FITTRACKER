@@ -8,7 +8,7 @@ import com.gymapp.modules.rutina.domain.model.Rutina;
 public interface RutinaRepositoryPort {
     Optional<Rutina> findById(Integer id);
     List<Rutina> findAll();
-    List<Rutina> findByUsuarioId(String usuarioId);
+    List<Rutina> findByEntrenadorId(String entrenadorId);
     Rutina save(Rutina rutina);
     Rutina update(Integer id, Rutina rutina);
     void delete(Integer id);
