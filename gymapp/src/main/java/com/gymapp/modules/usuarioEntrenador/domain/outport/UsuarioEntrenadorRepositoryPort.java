@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UsuarioEntrenadorRepositoryPort {
+    Optional<UsuarioEntrenador> findById(Integer id);
     UsuarioEntrenador save(UsuarioEntrenador vinculo);
     List<UsuarioEntrenador> findByEntrenadorId(String entrenadorId);
     Optional<UsuarioEntrenador> findByUsuarioId(String usuarioId);

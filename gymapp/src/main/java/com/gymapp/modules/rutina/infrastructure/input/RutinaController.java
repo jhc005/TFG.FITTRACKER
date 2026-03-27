@@ -67,6 +67,12 @@ public class RutinaController {
     public ResponseEntity<RutinaResponse> update(@PathVariable Integer id,
                                                  @Valid @RequestBody RutinaRequest request,
                                                  Authentication authentication) {
+        boolean esPropio = rutinaService.findById(id)
+                .map(r -> r.getCreadoPor().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Rutina domain = rutinaMapper.toDomain(request);
         domain.setCreadoPor(authentication.getName());
         Rutina updated = rutinaService.update(id, domain);
@@ -74,7 +80,13 @@ public class RutinaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id, Authentication authentication) {
+        boolean esPropio = rutinaService.findById(id)
+                .map(r -> r.getCreadoPor().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         rutinaService.delete(id);
         return ResponseEntity.noContent().build();
     }

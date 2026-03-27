@@ -7,12 +7,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class RegistroEntrenamientoService {
 
     private final RegistroEntrenamientoRepositoryPort registroEntrenamientoRepositoryPort;
+
+    public Optional<RegistroEntrenamiento> findById(Integer id) {
+        return registroEntrenamientoRepositoryPort.findById(id);
+    }
 
     public List<RegistroEntrenamiento> findByUsuarioId(String usuarioId) {
         return registroEntrenamientoRepositoryPort.findByUsuarioId(usuarioId);

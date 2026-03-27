@@ -73,7 +73,13 @@ public class RegistroEntrenamientoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id, Authentication authentication) {
+        boolean esPropio = registroEntrenamientoService.findById(id)
+                .map(r -> r.getUsuarioId().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         registroEntrenamientoService.delete(id);
         return ResponseEntity.noContent().build();
     }

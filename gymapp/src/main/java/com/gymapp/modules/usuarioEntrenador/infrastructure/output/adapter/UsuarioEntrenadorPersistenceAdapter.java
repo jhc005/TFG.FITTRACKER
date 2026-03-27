@@ -18,6 +18,11 @@ public class UsuarioEntrenadorPersistenceAdapter implements UsuarioEntrenadorRep
     private final UsuarioEntrenadorJpaRepository repository;
 
     @Override
+    public Optional<UsuarioEntrenador> findById(Integer id) {
+        return repository.findById(id).map(this::toDomain);
+    }
+
+    @Override
     public UsuarioEntrenador save(UsuarioEntrenador vinculo) {
         UsuarioEntrenadorJpaEntity entity = UsuarioEntrenadorJpaEntity.builder()
                 .usuarioId(vinculo.getUsuarioId())

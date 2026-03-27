@@ -67,6 +67,12 @@ public class EjercicioController {
     public ResponseEntity<EjercicioResponse> update(@PathVariable Integer id,
                                                      @Valid @RequestBody EjercicioRequest request,
                                                      Authentication authentication) {
+        boolean esPropio = ejercicioService.findById(id)
+                .map(e -> e.getEntrenadorId().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Ejercicio domain = ejercicioMapper.toDomain(request);
         domain.setEntrenadorId(authentication.getName());
         Ejercicio updated = ejercicioService.update(id, domain);
@@ -74,7 +80,13 @@ public class EjercicioController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id, Authentication authentication) {
+        boolean esPropio = ejercicioService.findById(id)
+                .map(e -> e.getEntrenadorId().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         ejercicioService.delete(id);
         return ResponseEntity.noContent().build();
     }

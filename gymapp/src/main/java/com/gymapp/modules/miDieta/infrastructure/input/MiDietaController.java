@@ -63,7 +63,13 @@ public class MiDietaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id, Authentication authentication) {
+        boolean esPropio = miDietaService.findById(id)
+                .map(d -> d.getUsuarioId().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         miDietaService.delete(id);
         return ResponseEntity.noContent().build();
     }

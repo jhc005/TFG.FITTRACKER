@@ -75,6 +75,12 @@ public class RecetaController {
     public ResponseEntity<RecetaResponse> update(@PathVariable Integer id,
                                                  @Valid @RequestBody RecetaRequest request,
                                                  Authentication authentication) {
+        boolean esPropio = recetaService.findById(id)
+                .map(r -> r.getEntrenadorId().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Receta domain = recetaMapper.toDomain(request);
         domain.setEntrenadorId(authentication.getName());
         Receta updated = recetaService.update(id, domain);
@@ -82,7 +88,13 @@ public class RecetaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id, Authentication authentication) {
+        boolean esPropio = recetaService.findById(id)
+                .map(r -> r.getEntrenadorId().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         recetaService.delete(id);
         return ResponseEntity.noContent().build();
     }

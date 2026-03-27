@@ -18,6 +18,10 @@ public class UsuarioEntrenadorService {
     private final UsuarioEntrenadorRepositoryPort repositoryPort;
     private final EntrenadorService entrenadorService;
 
+    public Optional<UsuarioEntrenador> findById(Integer id) {
+        return repositoryPort.findById(id);
+    }
+
     public UsuarioEntrenador vincular(String usuarioId, String codigoAcceso) {
         Entrenador entrenador = entrenadorService.findByCodigoAcceso(codigoAcceso)
                 .orElseThrow(() -> new RuntimeException("Código de acceso inválido"));

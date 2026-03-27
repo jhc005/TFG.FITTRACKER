@@ -39,7 +39,13 @@ public class UsuarioEntrenadorController {
 
     // Usuario se desvincula de su entrenador
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> desvincular(@PathVariable Integer id) {
+    public ResponseEntity<Void> desvincular(@PathVariable Integer id, Authentication authentication) {
+        boolean esPropio = usuarioEntrenadorService.findById(id)
+                .map(v -> v.getUsuarioId().equals(authentication.getName()))
+                .orElse(false);
+        if (!esPropio) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         usuarioEntrenadorService.desvincular(id);
         return ResponseEntity.noContent().build();
     }
