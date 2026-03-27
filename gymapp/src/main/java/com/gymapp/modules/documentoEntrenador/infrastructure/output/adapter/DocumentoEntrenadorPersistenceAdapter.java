@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
@@ -16,6 +17,11 @@ public class DocumentoEntrenadorPersistenceAdapter implements DocumentoEntrenado
 
     private final DocumentoEntrenadorJpaRepository repository;
     private final DocumentoEntrenadorMapper mapper;
+
+    @Override
+    public Optional<DocumentoEntrenador> findById(Integer id) {
+        return repository.findById(id).map(mapper::toDomain);
+    }
 
     @Override
     public List<DocumentoEntrenador> findByEntrenadorId(String entrenadorId) {

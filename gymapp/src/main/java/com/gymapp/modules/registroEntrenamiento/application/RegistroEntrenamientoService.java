@@ -2,6 +2,7 @@ package com.gymapp.modules.registroEntrenamiento.application;
 
 import com.gymapp.modules.registroEntrenamiento.domain.model.RegistroEntrenamiento;
 import com.gymapp.modules.registroEntrenamiento.domain.output.RegistroEntrenamientoRepositoryPort;
+import com.gymapp.modules.usuarioEntrenador.application.UsuarioEntrenadorService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -16,12 +17,22 @@ import java.util.Optional;
 public class RegistroEntrenamientoService {
 
     private final RegistroEntrenamientoRepositoryPort registroEntrenamientoRepositoryPort;
+    private final UsuarioEntrenadorService usuarioEntrenadorService;
 
     public Optional<RegistroEntrenamiento> findById(Integer id) {
         return registroEntrenamientoRepositoryPort.findById(id);
     }
 
     public List<RegistroEntrenamiento> findByUsuarioId(String usuarioId) {
+        return registroEntrenamientoRepositoryPort.findByUsuarioId(usuarioId);
+    }
+
+    public List<RegistroEntrenamiento> findByUsuarioIdForEntrenador(String usuarioId, String entrenadorId) {
+        boolean esUsuarioVinculado = usuarioEntrenadorService.findByEntrenadorId(entrenadorId)
+                .stream().anyMatch(v -> v.getUsuarioId().equals(usuarioId));
+        if (!esUsuarioVinculado) {
+            throw new AccessDeniedException("Este usuario no está vinculado a tu cuenta");
+        }
         return registroEntrenamientoRepositoryPort.findByUsuarioId(usuarioId);
     }
 

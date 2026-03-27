@@ -20,4 +20,5 @@ public class RegistroEntrenamientoRequest {
     private Integer ejercicioId;
 
     private Float pesoLevantado;
+    private Integer repeticiones;
 }

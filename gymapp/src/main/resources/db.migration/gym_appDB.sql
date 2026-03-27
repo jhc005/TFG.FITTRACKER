@@ -96,6 +96,7 @@ CREATE TABLE IF NOT EXISTS registros_entrenamiento (
     usuario_id VARCHAR(255),
     ejercicio_id INT,
     peso_levantado FLOAT,
+    repeticiones INT,
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
     FOREIGN KEY (ejercicio_id) REFERENCES ejercicios(id) ON DELETE CASCADE

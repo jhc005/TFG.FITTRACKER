@@ -65,17 +65,8 @@ public class EntrenadorController {
             @PathVariable String usuarioId,
             Authentication authentication) {
 
-        // Verificamos que ese usuario pertenece a este entrenador
-        String entrenadorId = authentication.getName();
-        boolean esUsuarioVinculado = usuarioEntrenadorService.findByEntrenadorId(entrenadorId)
-                .stream().anyMatch(v -> v.getUsuarioId().equals(usuarioId));
-
-        if (!esUsuarioVinculado) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
         List<RegistroEntrenamientoResponse> response = registroEntrenamientoService
-                .findByUsuarioId(usuarioId)
+                .findByUsuarioIdForEntrenador(usuarioId, authentication.getName())
                 .stream()
                 .map(registroEntrenamientoMapper::toResponse)
                 .collect(Collectors.toList());

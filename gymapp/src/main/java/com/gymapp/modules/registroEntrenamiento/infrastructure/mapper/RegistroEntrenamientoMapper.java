@@ -19,6 +19,7 @@ public class RegistroEntrenamientoMapper {
                 .usuarioId(request.getUsuarioId())
                 .ejercicioId(request.getEjercicioId())
                 .pesoLevantado(request.getPesoLevantado())
+                .repeticiones(request.getRepeticiones())
                 .build();
     }
 
@@ -32,6 +33,7 @@ public class RegistroEntrenamientoMapper {
                 .usuarioId(domain.getUsuarioId())
                 .ejercicioId(domain.getEjercicioId())
                 .pesoLevantado(domain.getPesoLevantado())
+                .repeticiones(domain.getRepeticiones())
                 .fecha(domain.getFecha())
                 .build();
     }
@@ -46,6 +48,7 @@ public class RegistroEntrenamientoMapper {
                 .usuarioId(entity.getUsuarioId())
                 .ejercicioId(entity.getEjercicioId())
                 .pesoLevantado(entity.getPesoLevantado())
+                .repeticiones(entity.getRepeticiones())
                 .fecha(entity.getFecha())
                 .build();
     }
@@ -60,6 +63,7 @@ public class RegistroEntrenamientoMapper {
                 .usuarioId(domain.getUsuarioId())
                 .ejercicioId(domain.getEjercicioId())
                 .pesoLevantado(domain.getPesoLevantado())
+                .repeticiones(domain.getRepeticiones())
                 .fecha(domain.getFecha())
                 .build();
     }

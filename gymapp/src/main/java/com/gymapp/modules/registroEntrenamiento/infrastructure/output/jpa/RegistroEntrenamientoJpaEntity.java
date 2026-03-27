@@ -31,6 +31,9 @@ public class RegistroEntrenamientoJpaEntity {
     @Column(name = "peso_levantado")
     private Float pesoLevantado;
 
+    @Column(name = "repeticiones")
+    private Integer repeticiones;
+
     @CreationTimestamp
     @Column(name = "fecha", insertable = false, updatable = false)
     private LocalDateTime fecha;

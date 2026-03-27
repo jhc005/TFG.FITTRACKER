@@ -16,5 +16,6 @@ public class RegistroEntrenamiento {
     private String usuarioId;
     private Integer ejercicioId;
     private Float pesoLevantado;
+    private Integer repeticiones;
     private LocalDateTime fecha;
 }

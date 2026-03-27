@@ -13,7 +13,6 @@ public class DocumentoEntrenadorMapper {
         if (request == null) return null;
 
         return DocumentoEntrenador.builder()
-                .entrenadorId(request.getEntrenadorId())
                 .tipo(request.getTipo())
                 .url(request.getUrl())
                 .build();
