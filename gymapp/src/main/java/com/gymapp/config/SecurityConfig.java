@@ -1,7 +1,9 @@
 package com.gymapp.config;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -30,30 +32,30 @@ public class SecurityConfig {
 
                         // ── ENTRENADOR ─────────────────────────────────────────
                         // Registro: cualquier usuario autenticado sin rol en BD aún (ROLE_USUARIO por defecto)
-                        .requestMatchers("POST", "/api/entrenadores").hasRole("USUARIO")
+                        .requestMatchers(HttpMethod.POST, "/api/entrenadores").hasRole("USUARIO")
                         // Consulta propia y gestión de usuarios vinculados
                         .requestMatchers("/api/entrenadores/mis-usuarios/**").hasRole("ENTRENADOR")
                         // Documentos: el propio entrenador los sube, consulta y elimina
-                        .requestMatchers("POST", "/api/documentos-entrenador").hasRole("ENTRENADOR")
-                        .requestMatchers("GET", "/api/documentos-entrenador/**").hasRole("ENTRENADOR")
-                        .requestMatchers("DELETE", "/api/documentos-entrenador/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.POST, "/api/documentos-entrenador").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/documentos-entrenador/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/documentos-entrenador/**").hasRole("ENTRENADOR")
 
                         // ── CONTENIDO (ejercicios, rutinas, recetas) ───────────
                         // Escritura solo para entrenadores
-                        .requestMatchers("POST", "/api/ejercicios").hasRole("ENTRENADOR")
-                        .requestMatchers("PUT", "/api/ejercicios/**").hasRole("ENTRENADOR")
-                        .requestMatchers("DELETE", "/api/ejercicios/**").hasRole("ENTRENADOR")
-                        .requestMatchers("POST", "/api/rutinas").hasRole("ENTRENADOR")
-                        .requestMatchers("PUT", "/api/rutinas/**").hasRole("ENTRENADOR")
-                        .requestMatchers("DELETE", "/api/rutinas/**").hasRole("ENTRENADOR")
-                        .requestMatchers("POST", "/api/recetas").hasRole("ENTRENADOR")
-                        .requestMatchers("PUT", "/api/recetas/**").hasRole("ENTRENADOR")
-                        .requestMatchers("DELETE", "/api/recetas/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.POST, "/api/ejercicios").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/ejercicios/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/ejercicios/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.POST, "/api/rutinas").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/rutinas/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/rutinas/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.POST, "/api/recetas").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/recetas/**").hasRole("ENTRENADOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/recetas/**").hasRole("ENTRENADOR")
                         // Lectura: usuarios y entrenadores
-                        .requestMatchers("GET", "/api/ejercicios/**").hasAnyRole("USUARIO", "ENTRENADOR")
-                        .requestMatchers("GET", "/api/rutinas/**").hasAnyRole("USUARIO", "ENTRENADOR")
-                        .requestMatchers("GET", "/api/recetas/**").hasAnyRole("USUARIO", "ENTRENADOR")
-                        .requestMatchers("GET", "/api/rutina-ejercicios/**").hasAnyRole("USUARIO", "ENTRENADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/ejercicios/**").hasAnyRole("USUARIO", "ENTRENADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/rutinas/**").hasAnyRole("USUARIO", "ENTRENADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/recetas/**").hasAnyRole("USUARIO", "ENTRENADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/rutina-ejercicios/**").hasAnyRole("USUARIO", "ENTRENADOR")
 
                         // ── USUARIO ────────────────────────────────────────────
                         .requestMatchers("/api/usuarios/**").hasRole("USUARIO")
@@ -66,9 +68,25 @@ public class SecurityConfig {
 
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(rateLimitFilter, FirebaseAuthFilter.class)
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(firebaseAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    // Evita que Spring Boot registre estos filtros también como servlet filters
+    // (ya se añaden manualmente a la cadena de Spring Security arriba)
+    @Bean
+    public FilterRegistrationBean<FirebaseAuthFilter> firebaseFilterRegistration(FirebaseAuthFilter filter) {
+        FilterRegistrationBean<FirebaseAuthFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration(RateLimitFilter filter) {
+        FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 }
