@@ -1,12 +1,12 @@
 import '../global.css';
+import '../config/firebase'; // Inicializa Firebase al arrancar la app
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-
 import { Stack } from 'expo-router';
 
 export default function Layout() {
   return (
     <SafeAreaProvider>
-      <Stack />
+      <Stack screenOptions={{ headerShown: true }} />
     </SafeAreaProvider>
   );
 }

@@ -9,7 +9,9 @@ import {
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { getAllEntrenadores } from '../../api/adminApi';
+import { signOut } from '../../api/authApi';
 import { useAuthStore } from '../../store/store';
 import EntrenadorCard from '../../components/EntrenadorCard';
 import type { EntrenadorResponse, EstadoEntrenador } from '../../types';
@@ -25,7 +27,13 @@ const FILTROS: { label: string; value: Filtro }[] = [
 
 export default function AdminEntrenadoresScreen() {
   const router = useRouter();
-  const token = useAuthStore((s) => s.token);
+  const { token, clearAuth } = useAuthStore();
+
+  const handleLogout = async () => {
+    await signOut();
+    clearAuth();
+    router.replace('/' as any);
+  };
 
   const [entrenadores, setEntrenadores] = useState<EntrenadorResponse[]>([]);
   const [filtro, setFiltro] = useState<Filtro>('pendiente');
@@ -71,6 +79,11 @@ export default function AdminEntrenadoresScreen() {
           headerStyle: { backgroundColor: '#4F46E5' },
           headerTintColor: '#fff',
           headerTitleStyle: { fontWeight: 'bold' },
+          headerRight: () => (
+            <TouchableOpacity onPress={handleLogout} className="mr-1 p-1">
+              <Ionicons name="log-out-outline" size={24} color="white" />
+            </TouchableOpacity>
+          ),
         }}
       />
 

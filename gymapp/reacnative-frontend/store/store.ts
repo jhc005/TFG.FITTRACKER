@@ -1,29 +1,19 @@
 import { create } from 'zustand';
+import type { Rol } from '../api/authApi';
 
-// --- Auth store (token Firebase) ---
+// --- Auth store (token Firebase + rol) ---
 interface AuthState {
   token: string | null;
+  rol: Rol | null;
   setToken: (token: string | null) => void;
-  clearToken: () => void;
+  setRol: (rol: Rol | null) => void;
+  clearAuth: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
   token: null,
+  rol: null,
   setToken: (token) => set({ token }),
-  clearToken: () => set({ token: null }),
-}));
-
-// --- Bear store (demo) ---
-export interface BearState {
-  bears: number;
-  increasePopulation: () => void;
-  removeAllBears: () => void;
-  updateBears: (newBears: number) => void;
-}
-
-export const useStore = create<BearState>((set) => ({
-  bears: 0,
-  increasePopulation: () => set((state) => ({ bears: state.bears + 1 })),
-  removeAllBears: () => set({ bears: 0 }),
-  updateBears: (newBears) => set({ bears: newBears }),
+  setRol: (rol) => set({ rol }),
+  clearAuth: () => set({ token: null, rol: null }),
 }));
