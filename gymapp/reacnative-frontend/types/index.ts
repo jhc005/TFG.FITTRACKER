@@ -20,6 +20,71 @@ export interface DocumentoEntrenadorResponse {
   fechaSubida: string;
 }
 
+export interface UsuarioResponse {
+  id: string;
+  nombre: string;
+  fotoUrl: string | null;
+  fechaRegistro: string;
+}
+
+export type DiaSemana = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo';
+export type TipoReceta = 'desayuno' | 'comida' | 'cena' | 'snack';
+export type ObjetivoReceta = 'volumen' | 'definicion' | 'ambos';
+
+export interface RecetaResponse {
+  id: number;
+  entrenadorId: string;
+  nombre: string;
+  tipo: TipoReceta;
+  objetivoApto: ObjetivoReceta;
+  proteinas: number;
+  carbohidratos: number;
+  grasas: number;
+  calorias_totales: number;
+  instrucciones: string;
+  fotoUrl: string | null;
+}
+
+export interface MiDietaResponse {
+  id: number;
+  usuarioId: string;
+  recetaId: number;
+  diaSemana: DiaSemana;
+}
+
+export interface RutinaResponse {
+  id: number;
+  nombre: string;
+  nivel: number;
+  esPersonalizada: boolean;
+  creadoPor: string;
+}
+
+export interface EjercicioResponse {
+  id: number;
+  entrenadorId: string;
+  nombre: string;
+  videoUrl: string | null;
+  descripcion: string;
+}
+
+export interface RutinaEjercicioResponse {
+  id: number;
+  rutinaId: number;
+  ejercicioId: number;
+  series: number;
+  repeticiones: number;
+}
+
+export interface RegistroEntrenamientoResponse {
+  id: number;
+  usuarioId: string;
+  ejercicioId: number;
+  pesoLevantado: number;
+  repeticiones: number;
+  fecha: string;
+}
+
 export interface EntrenadorDetalleResponse {
   id: string;
   nombre: string;

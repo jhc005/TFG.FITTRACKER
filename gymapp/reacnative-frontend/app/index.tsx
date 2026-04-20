@@ -19,7 +19,7 @@ type Modo = 'entrenador' | 'usuario';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { setToken, setRol } = useAuthStore();
+  const { setToken, setRol, setUserId } = useAuthStore();
 
   const [modo, setModo] = useState<Modo>('entrenador');
   const [email, setEmail] = useState('');
@@ -36,8 +36,9 @@ export default function LoginScreen() {
     setLoading(true);
     setError(null);
     try {
-      const { token } = await signIn(email.trim(), password);
+      const { user, token } = await signIn(email.trim(), password);
       setToken(token);
+      setUserId(user.uid);
 
       const rol = await detectarRol(token, modo);
       setRol(rol);
