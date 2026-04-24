@@ -16,7 +16,7 @@ import {
 import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { signOut } from '../../api/authApi';
-import { getEntrenadorPerfil, getMisUsuarios } from '../../api/entrenadorApi';
+import { getEntrenadorPerfil, getMisUsuarios, actualizarEntrenador } from '../../api/entrenadorApi';
 import {
   getMisEjercicios,
   crearEjercicio,
@@ -72,6 +72,13 @@ export default function EntrenadorHome() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // ── Modal perfil ─────────────────────────────────────────────────────────────
+  const [modalPerfil, setModalPerfil] = useState(false);
+  const [perfilNombre, setPerfilNombre] = useState('');
+  const [perfilFotoUrl, setPerfilFotoUrl] = useState('');
+  const [guardandoPerfil, setGuardandoPerfil] = useState(false);
+  const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
 
   // ── Modal ejercicio ──────────────────────────────────────────────────────────
   const [modalEj, setModalEj] = useState(false);
@@ -152,6 +159,35 @@ export default function EntrenadorHome() {
 
   const iniciales = (nombre: string) =>
     nombre.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+
+  // ── Handlers perfil ──────────────────────────────────────────────────────────
+
+  const abrirModalPerfil = () => {
+    setPerfilNombre(entrenador?.nombre ?? '');
+    setPerfilFotoUrl(entrenador?.fotoUrl ?? '');
+    setErrorPerfil(null);
+    setModalPerfil(true);
+  };
+
+  const handleGuardarPerfil = async () => {
+    if (!perfilNombre.trim()) { setErrorPerfil('El nombre es obligatorio'); return; }
+    if (!token || !userId) return;
+    setGuardandoPerfil(true);
+    setErrorPerfil(null);
+    try {
+      const actualizado = await actualizarEntrenador(
+        userId,
+        { nombre: perfilNombre.trim(), fotoUrl: perfilFotoUrl.trim() || null },
+        token
+      );
+      setEntrenador(actualizado);
+      setModalPerfil(false);
+    } catch {
+      setErrorPerfil('No se pudo guardar el perfil. Inténtalo de nuevo.');
+    } finally {
+      setGuardandoPerfil(false);
+    }
+  };
 
   // ── Handlers rutinas ─────────────────────────────────────────────────────────
 
@@ -372,7 +408,12 @@ export default function EntrenadorHome() {
             </View>
             <View className="ml-3 flex-1">
               <Text className="text-xs font-medium uppercase tracking-wide text-gray-400">Entrenador</Text>
-              <Text className="text-lg font-bold text-gray-900">{entrenador?.nombre ?? '—'}</Text>
+              <View className="flex-row items-center gap-2">
+                <Text className="text-lg font-bold text-gray-900">{entrenador?.nombre ?? '—'}</Text>
+                <TouchableOpacity onPress={abrirModalPerfil}>
+                  <Ionicons name="pencil-outline" size={16} color="#4F46E5" />
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
@@ -622,6 +663,64 @@ export default function EntrenadorHome() {
           />
         )}
       </View>
+
+      {/* ── Modal Perfil ────────────────────────────────────────────────────── */}
+      <Modal visible={modalPerfil} animationType="slide" transparent onRequestClose={() => setModalPerfil(false)}>
+        <View className="flex-1 justify-end bg-black/40">
+          <View className="rounded-t-3xl bg-white p-6">
+            <View className="mb-5 flex-row items-center justify-between">
+              <Text className="text-lg font-bold text-gray-900">Editar perfil</Text>
+              <TouchableOpacity onPress={() => setModalPerfil(false)}>
+                <Ionicons name="close" size={24} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
+
+            <Text className="mb-2 text-sm font-medium text-gray-700">Nombre *</Text>
+            <TextInput
+              value={perfilNombre}
+              onChangeText={(t) => { setPerfilNombre(t); setErrorPerfil(null); }}
+              placeholder="Tu nombre"
+              placeholderTextColor="#9CA3AF"
+              autoCapitalize="words"
+              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+            />
+
+            <Text className="mb-2 text-sm font-medium text-gray-700">URL de foto (opcional)</Text>
+            <TextInput
+              value={perfilFotoUrl}
+              onChangeText={setPerfilFotoUrl}
+              placeholder="https://..."
+              placeholderTextColor="#9CA3AF"
+              autoCapitalize="none"
+              keyboardType="url"
+              className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+            />
+
+            {errorPerfil && (
+              <View className="mb-4 flex-row items-center rounded-xl bg-red-50 px-4 py-3">
+                <Ionicons name="alert-circle-outline" size={16} color="#DC2626" />
+                <Text className="ml-2 flex-1 text-sm text-red-600">{errorPerfil}</Text>
+              </View>
+            )}
+
+            <View className="flex-row gap-3">
+              <TouchableOpacity onPress={() => setModalPerfil(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
+                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleGuardarPerfil}
+                disabled={guardandoPerfil}
+                className={`flex-1 items-center rounded-xl py-3 ${guardandoPerfil ? 'bg-indigo-300' : 'bg-indigo-600'}`}
+              >
+                {guardandoPerfil
+                  ? <ActivityIndicator color="white" size="small" />
+                  : <Text className="font-semibold text-white">Guardar</Text>
+                }
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* ── Modal Rutina ────────────────────────────────────────────────────── */}
       <Modal visible={modalRut} animationType="slide" transparent onRequestClose={() => setModalRut(false)}>

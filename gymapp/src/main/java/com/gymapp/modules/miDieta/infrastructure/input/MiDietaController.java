@@ -25,7 +25,14 @@ public class MiDietaController {
     private final MiDietaMapper miDietaMapper;
 
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<MiDietaResponse>> findByUsuarioId(@PathVariable String usuarioId) {
+    public ResponseEntity<List<MiDietaResponse>> findByUsuarioId(
+            @PathVariable String usuarioId,
+            Authentication authentication) {
+
+        if (!authentication.getName().equals(usuarioId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         List<MiDietaResponse> response = miDietaService.findByUsuarioId(usuarioId)
                 .stream().map(miDietaMapper::toResponse).collect(Collectors.toList());
         return ResponseEntity.ok(response);

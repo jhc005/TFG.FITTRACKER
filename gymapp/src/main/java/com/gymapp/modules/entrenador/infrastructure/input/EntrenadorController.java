@@ -48,6 +48,34 @@ public class EntrenadorController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<EntrenadorResponse> update(
+            @PathVariable String id,
+            @Valid @RequestBody EntrenadorRequest request,
+            Authentication authentication) {
+
+        if (!authentication.getName().equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        var opt = entrenadorService.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+
+        Entrenador existing = opt.get();
+        Entrenador patched = Entrenador.builder()
+                .id(existing.getId())
+                .nombre(request.getNombre())
+                .fotoUrl(request.getFotoUrl())
+                .codigoAcceso(existing.getCodigoAcceso())
+                .estado(existing.getEstado())
+                .fechaSolicitud(existing.getFechaSolicitud())
+                .fechaAprobacion(existing.getFechaAprobacion())
+                .aprobadoPor(existing.getAprobadoPor())
+                .build();
+
+        Entrenador updated = entrenadorService.update(id, patched);
+        return ResponseEntity.ok(entrenadorMapper.toResponse(updated));
+    }
+
     // Entrenador: lista sus usuarios vinculados
     @GetMapping("/mis-usuarios")
     public ResponseEntity<List<UsuarioEntrenadorResponse>> getMisUsuarios(Authentication authentication) {

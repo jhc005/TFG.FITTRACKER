@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,7 +25,13 @@ public class ActividadDiariaController {
     private final ActividadDiariaMapper actividadDiariaMapper;
 
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<ActividadDiariaResponse>> findByUsuarioId(@PathVariable String usuarioId) {
+    public ResponseEntity<List<ActividadDiariaResponse>> findByUsuarioId(
+            @PathVariable String usuarioId,
+            Authentication authentication) {
+
+        if (!authentication.getName().equals(usuarioId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         List<ActividadDiariaResponse> response = actividadDiariaService
                 .findByUsuarioId(usuarioId)
@@ -37,11 +44,11 @@ public class ActividadDiariaController {
 
     @PostMapping
     public ResponseEntity<ActividadDiariaResponse> save(
-            @Valid @RequestBody ActividadDiariaRequest request) {
+            @Valid @RequestBody ActividadDiariaRequest request,
+            Authentication authentication) {
 
         ActividadDiaria domain = actividadDiariaMapper.toDomain(request);
-
-        ActividadDiaria saved = actividadDiariaService.save(domain);
+        ActividadDiaria saved = actividadDiariaService.saveForUser(domain, authentication.getName());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -51,19 +58,21 @@ public class ActividadDiariaController {
     @PutMapping("/{id}")
     public ResponseEntity<ActividadDiariaResponse> update(
             @PathVariable Integer id,
-            @Valid @RequestBody ActividadDiariaRequest request) {
+            @Valid @RequestBody ActividadDiariaRequest request,
+            Authentication authentication) {
 
         ActividadDiaria domain = actividadDiariaMapper.toDomain(request);
+        ActividadDiaria updated = actividadDiariaService.updateIfOwner(id, domain, authentication.getName());
 
-        ActividadDiaria updated = actividadDiariaService.update(id, domain);
-
-        return ResponseEntity.ok(
-                actividadDiariaMapper.toResponse(updated));
+        return ResponseEntity.ok(actividadDiariaMapper.toResponse(updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        actividadDiariaService.delete(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable Integer id,
+            Authentication authentication) {
+
+        actividadDiariaService.deleteIfOwner(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 }

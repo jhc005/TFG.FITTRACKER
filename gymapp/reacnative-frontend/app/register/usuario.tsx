@@ -19,17 +19,16 @@ import { useAuthStore } from '@/store/store';
 type Paso = 1 | 2;
 
 const ACTIVIDADES: { valor: ActividadDiaria; etiqueta: string }[] = [
-  { valor: 'SEDENTARIA', etiqueta: 'Sedentaria' },
-  { valor: 'LIGERA', etiqueta: 'Ligera' },
-  { valor: 'MODERADA', etiqueta: 'Moderada' },
-  { valor: 'INTENSA', etiqueta: 'Intensa' },
-  { valor: 'MUY_INTENSA', etiqueta: 'Muy intensa' },
+  { valor: 'sedentario', etiqueta: 'Sedentario' },
+  { valor: 'ligero', etiqueta: 'Ligero' },
+  { valor: 'moderado', etiqueta: 'Moderado' },
+  { valor: 'activo', etiqueta: 'Activo' },
+  { valor: 'muy_activo', etiqueta: 'Muy activo' },
 ];
 
 const OBJETIVOS: { valor: Objetivo; etiqueta: string; icono: string }[] = [
-  { valor: 'PERDER_PESO', etiqueta: 'Perder peso', icono: 'trending-down-outline' },
-  { valor: 'MANTENER', etiqueta: 'Mantener', icono: 'remove-outline' },
-  { valor: 'GANAR_MUSCULO', etiqueta: 'Ganar músculo', icono: 'trending-up-outline' },
+  { valor: 'definicion', etiqueta: 'Definición', icono: 'trending-down-outline' },
+  { valor: 'volumen', etiqueta: 'Volumen', icono: 'trending-up-outline' },
 ];
 
 export default function RegisterUsuarioScreen() {
@@ -294,7 +293,7 @@ export default function RegisterUsuarioScreen() {
               <View className="mb-4">
                 <Text className="mb-2 text-sm font-medium text-gray-700">Sexo *</Text>
                 <View className="flex-row gap-3">
-                  {(['MASCULINO', 'FEMENINO'] as Sexo[]).map((s) => (
+                  {(['masculino', 'femenino'] as Sexo[]).map((s) => (
                     <TouchableOpacity
                       key={s}
                       onPress={() => setSexo(s)}
@@ -305,7 +304,7 @@ export default function RegisterUsuarioScreen() {
                       }`}
                     >
                       <Ionicons
-                        name={s === 'MASCULINO' ? 'male-outline' : 'female-outline'}
+                        name={s === 'masculino' ? 'male-outline' : 'female-outline'}
                         size={20}
                         color={sexo === s ? 'white' : '#6B7280'}
                       />
@@ -314,7 +313,7 @@ export default function RegisterUsuarioScreen() {
                           sexo === s ? 'text-white' : 'text-gray-600'
                         }`}
                       >
-                        {s === 'MASCULINO' ? 'Masculino' : 'Femenino'}
+                        {s === 'masculino' ? 'Masculino' : 'Femenino'}
                       </Text>
                     </TouchableOpacity>
                   ))}

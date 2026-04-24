@@ -20,9 +20,9 @@ export interface DocumentoEntrenadorResponse {
   fechaSubida: string;
 }
 
-export type SexoUsuario = 'MASCULINO' | 'FEMENINO';
-export type NivelActividad = 'SEDENTARIA' | 'LIGERA' | 'MODERADA' | 'INTENSA' | 'MUY_INTENSA';
-export type ObjetivoUsuario = 'PERDER_PESO' | 'MANTENER' | 'GANAR_MUSCULO';
+export type SexoUsuario = 'masculino' | 'femenino' | 'otro';
+export type NivelActividad = 'sedentario' | 'ligero' | 'moderado' | 'activo' | 'muy_activo';
+export type ObjetivoUsuario = 'volumen' | 'definicion';
 
 export interface UsuarioResponse {
   id: string;

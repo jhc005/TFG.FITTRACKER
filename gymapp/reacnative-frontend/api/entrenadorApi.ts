@@ -23,3 +23,16 @@ export async function registrarEntrenador(
   const { data } = await apiClient.post<EntrenadorResponse>(BASE, payload, withAuth(token));
   return data;
 }
+
+export async function actualizarEntrenador(
+  id: string,
+  payload: { nombre: string; fotoUrl?: string | null },
+  token: string
+): Promise<EntrenadorResponse> {
+  const { data } = await apiClient.put<EntrenadorResponse>(
+    `${BASE}/${id}`,
+    { id, ...payload },
+    withAuth(token)
+  );
+  return data;
+}

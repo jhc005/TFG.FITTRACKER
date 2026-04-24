@@ -11,9 +11,9 @@ import type {
   ActividadDiariaResponse,
 } from '../types';
 
-export type Sexo = 'MASCULINO' | 'FEMENINO';
-export type ActividadDiaria = 'SEDENTARIA' | 'LIGERA' | 'MODERADA' | 'INTENSA' | 'MUY_INTENSA';
-export type Objetivo = 'PERDER_PESO' | 'MANTENER' | 'GANAR_MUSCULO';
+export type Sexo = 'masculino' | 'femenino' | 'otro';
+export type ActividadDiaria = 'sedentario' | 'ligero' | 'moderado' | 'activo' | 'muy_activo';
+export type Objetivo = 'volumen' | 'definicion';
 
 export interface UsuarioRegisterRequest {
   id: string;
@@ -175,6 +175,30 @@ export async function actualizarActividadDiaria(
   const { data } = await apiClient.put<ActividadDiariaResponse>(
     `/api/actividad-diaria/${id}`,
     payload,
+    withAuth(token)
+  );
+  return data;
+}
+
+// ── Actualización de perfil de usuario ────────────────────────────────────────
+
+export interface UsuarioUpdatePayload {
+  nombre: string;
+  fotoUrl?: string | null;
+  peso?: number;
+  altura?: number;
+  edad?: number;
+  objetivo?: Objetivo;
+}
+
+export async function actualizarUsuario(
+  id: string,
+  payload: UsuarioUpdatePayload,
+  token: string
+): Promise<UsuarioResponse> {
+  const { data } = await apiClient.put<UsuarioResponse>(
+    `/api/usuarios/${id}`,
+    { id, ...payload },
     withAuth(token)
   );
   return data;

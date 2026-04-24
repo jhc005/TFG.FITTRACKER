@@ -33,6 +33,8 @@ public class SecurityConfig {
                         // ── ENTRENADOR ─────────────────────────────────────────
                         // Registro: cualquier usuario autenticado sin rol en BD aún (ROLE_USUARIO por defecto)
                         .requestMatchers(HttpMethod.POST, "/api/entrenadores").hasRole("USUARIO")
+                        // Edición de perfil propio
+                        .requestMatchers(HttpMethod.PUT, "/api/entrenadores/**").hasRole("ENTRENADOR")
                         // Consulta propia y gestión de usuarios vinculados
                         .requestMatchers("/api/entrenadores/mis-usuarios/**").hasRole("ENTRENADOR")
                         // Documentos: entrenadores activos y pendientes pueden subir, consultar y eliminar
