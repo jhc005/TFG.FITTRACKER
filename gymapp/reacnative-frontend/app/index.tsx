@@ -172,8 +172,16 @@ export default function LoginScreen() {
             )}
           </TouchableOpacity>
 
+          {/* Link a recuperación */}
+          <TouchableOpacity
+            onPress={() => router.push({ pathname: '/recuperar-contrasena' as any, params: { modo } })}
+            className="mt-4 items-center"
+          >
+            <Text className="text-sm text-indigo-600">¿Olvidaste tu contraseña?</Text>
+          </TouchableOpacity>
+
           {/* Link a registro */}
-          <View className="mt-6 items-center">
+          <View className="mt-5 items-center">
             <Text className="text-sm text-gray-500">¿No tienes cuenta?</Text>
             <TouchableOpacity
               onPress={() =>

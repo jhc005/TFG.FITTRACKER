@@ -8,7 +8,6 @@ import {
   RefreshControl,
   Alert,
   Modal,
-  TextInput,
   ScrollView,
 } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,17 +19,17 @@ import {
   asignarReceta,
   eliminarDietaEntrada,
   getMisRutinas,
-  crearRutina,
-  eliminarRutina,
+  getMisEjercicios,
+  getRegistrosCliente,
 } from '../../../api/clienteApi';
 import type {
   MiDietaResponse,
   RecetaResponse,
   RutinaResponse,
+  EjercicioResponse,
   RegistroEntrenamientoResponse,
   DiaSemana,
 } from '../../../types';
-import { getRegistrosCliente } from '../../../api/clienteApi';
 
 type Tab = 'dieta' | 'rutinas' | 'progreso';
 
@@ -48,6 +47,7 @@ export default function ClienteDetalle() {
   const [dieta, setDieta] = useState<MiDietaResponse[]>([]);
   const [recetas, setRecetas] = useState<RecetaResponse[]>([]);
   const [rutinas, setRutinas] = useState<RutinaResponse[]>([]);
+  const [ejercicios, setEjercicios] = useState<EjercicioResponse[]>([]);
   const [registros, setRegistros] = useState<RegistroEntrenamientoResponse[]>([]);
 
   // Modal añadir receta
@@ -56,24 +56,20 @@ export default function ClienteDetalle() {
   const [recetaSeleccionada, setRecetaSeleccionada] = useState<number | null>(null);
   const [guardandoDieta, setGuardandoDieta] = useState(false);
 
-  // Modal crear rutina
-  const [modalRutina, setModalRutina] = useState(false);
-  const [nombreRutina, setNombreRutina] = useState('');
-  const [nivelRutina, setNivelRutina] = useState('1');
-  const [guardandoRutina, setGuardandoRutina] = useState(false);
-
   const cargarDatos = useCallback(async () => {
     if (!token || !id) return;
     try {
-      const [d, r, rt, reg] = await Promise.all([
+      const [d, r, rt, ej, reg] = await Promise.all([
         getDietaUsuario(id, token),
         getMisRecetas(token),
         getMisRutinas(token),
+        getMisEjercicios(token),
         getRegistrosCliente(id, token),
       ]);
       setDieta(d);
       setRecetas(r);
       setRutinas(rt);
+      setEjercicios(ej);
       setRegistros(reg);
     } catch {
       Alert.alert('Error', 'No se pudieron cargar los datos del cliente.');
@@ -120,43 +116,6 @@ export default function ClienteDetalle() {
             setDieta((prev) => prev.filter((e) => e.id !== entrada.id));
           } catch {
             Alert.alert('Error', 'No se pudo eliminar la entrada.');
-          }
-        },
-      },
-    ]);
-  };
-
-  // ── Rutinas ────────────────────────────────────────────────────────────────
-
-  const handleCrearRutina = async () => {
-    if (!token || !nombreRutina.trim()) return;
-    setGuardandoRutina(true);
-    try {
-      const nueva = await crearRutina(nombreRutina.trim(), parseInt(nivelRutina) || 1, token);
-      setRutinas((prev) => [...prev, nueva]);
-      setModalRutina(false);
-      setNombreRutina('');
-      setNivelRutina('1');
-    } catch {
-      Alert.alert('Error', 'No se pudo crear la rutina.');
-    } finally {
-      setGuardandoRutina(false);
-    }
-  };
-
-  const handleEliminarRutina = (rutina: RutinaResponse) => {
-    Alert.alert('Eliminar rutina', `¿Eliminar "${rutina.nombre}"?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: async () => {
-          if (!token) return;
-          try {
-            await eliminarRutina(rutina.id, token);
-            setRutinas((prev) => prev.filter((r) => r.id !== rutina.id));
-          } catch {
-            Alert.alert('Error', 'No se pudo eliminar la rutina.');
           }
         },
       },
@@ -220,14 +179,13 @@ export default function ClienteDetalle() {
             rutinas={rutinas}
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            onEliminar={handleEliminarRutina}
-            onCrear={() => setModalRutina(true)}
             onDetalle={(rutina) => router.push(`/entrenador/cliente/rutina/${rutina.id}` as any)}
           />
         )}
         {tab === 'progreso' && (
           <TabProgreso
             registros={registros}
+            ejercicios={ejercicios}
             refreshing={refreshing}
             onRefresh={handleRefresh}
           />
@@ -298,53 +256,6 @@ export default function ClienteDetalle() {
         </View>
       </Modal>
 
-      {/* Modal crear rutina */}
-      <Modal visible={modalRutina} animationType="slide" transparent onRequestClose={() => setModalRutina(false)}>
-        <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
-            <Text className="mb-4 text-lg font-bold text-gray-900">Nueva rutina</Text>
-
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nombre</Text>
-            <TextInput
-              value={nombreRutina}
-              onChangeText={setNombreRutina}
-              placeholder="Ej. Rutina de fuerza"
-              placeholderTextColor="#9CA3AF"
-              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
-            />
-
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nivel (1–5)</Text>
-            <View className="mb-6 flex-row gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <TouchableOpacity
-                  key={n}
-                  onPress={() => setNivelRutina(String(n))}
-                  className={`flex-1 items-center rounded-xl py-3 ${nivelRutina === String(n) ? 'bg-indigo-600' : 'bg-gray-100'}`}
-                >
-                  <Text className={`font-bold ${nivelRutina === String(n) ? 'text-white' : 'text-gray-600'}`}>{n}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalRutina(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleCrearRutina}
-                disabled={!nombreRutina.trim() || guardandoRutina}
-                className={`flex-1 items-center rounded-xl py-3 ${nombreRutina.trim() ? 'bg-indigo-600' : 'bg-indigo-200'}`}
-              >
-                {guardandoRutina ? (
-                  <ActivityIndicator color="white" size="small" />
-                ) : (
-                  <Text className="font-semibold text-white">Crear</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </>
   );
 }
@@ -408,34 +319,36 @@ function TabDieta({
 }
 
 function TabRutinas({
-  rutinas, refreshing, onRefresh, onEliminar, onCrear, onDetalle,
+  rutinas, refreshing, onRefresh, onDetalle,
 }: {
   rutinas: RutinaResponse[];
   refreshing: boolean;
   onRefresh: () => void;
-  onEliminar: (r: RutinaResponse) => void;
-  onCrear: () => void;
   onDetalle: (r: RutinaResponse) => void;
 }) {
   return (
     <FlatList
       data={rutinas}
-      keyExtractor={(r) => String(r.id)}
+      keyExtractor={(r: RutinaResponse) => String(r.id)}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#4F46E5']} />}
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       ListHeaderComponent={
-        <TouchableOpacity onPress={onCrear} className="mb-4 flex-row items-center justify-center rounded-2xl bg-indigo-600 py-3 gap-2">
-          <Ionicons name="add" size={20} color="white" />
-          <Text className="font-semibold text-white">Nueva rutina</Text>
-        </TouchableOpacity>
+        <View className="mb-4 flex-row items-center rounded-xl bg-indigo-50 px-4 py-3">
+          <Ionicons name="information-circle-outline" size={16} color="#4F46E5" />
+          <Text className="ml-2 flex-1 text-xs text-indigo-700">
+            Gestiona las rutinas desde tu panel principal. Aquí puedes ver y editar su contenido.
+          </Text>
+        </View>
       }
       ListEmptyComponent={
         <View className="items-center py-12">
           <Ionicons name="barbell-outline" size={48} color="#9CA3AF" />
-          <Text className="mt-4 text-center text-gray-400">No hay rutinas creadas todavía.</Text>
+          <Text className="mt-4 text-center text-gray-400">
+            Aún no tienes rutinas creadas.{'\n'}Créalas desde tu panel principal.
+          </Text>
         </View>
       }
-      renderItem={({ item: rutina }) => (
+      renderItem={({ item: rutina }: { item: RutinaResponse }) => (
         <TouchableOpacity
           onPress={() => onDetalle(rutina)}
           className="mb-3 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
@@ -445,11 +358,8 @@ function TabRutinas({
           </View>
           <View className="ml-3 flex-1">
             <Text className="font-semibold text-gray-900">{rutina.nombre}</Text>
-            <Text className="text-xs text-gray-400">Nivel {rutina.nivel} · {rutina.esPersonalizada ? 'Personalizada' : 'Plantilla'}</Text>
+            <Text className="text-xs text-gray-400">Nivel {rutina.nivel}</Text>
           </View>
-          <TouchableOpacity onPress={() => onEliminar(rutina)} className="p-2">
-            <Ionicons name="trash-outline" size={18} color="#EF4444" />
-          </TouchableOpacity>
           <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
         </TouchableOpacity>
       )}
@@ -458,15 +368,18 @@ function TabRutinas({
 }
 
 function TabProgreso({
-  registros, refreshing, onRefresh,
+  registros, ejercicios, refreshing, onRefresh,
 }: {
   registros: RegistroEntrenamientoResponse[];
+  ejercicios: EjercicioResponse[];
   refreshing: boolean;
   onRefresh: () => void;
 }) {
+  const ejercicioMap = Object.fromEntries(ejercicios.map((e) => [e.id, e]));
+
   return (
     <FlatList
-      data={registros}
+      data={[...registros].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())}
       keyExtractor={(r) => String(r.id)}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#4F46E5']} />}
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
@@ -477,13 +390,14 @@ function TabProgreso({
         </View>
       }
       renderItem={({ item: reg }) => {
+        const nombre = ejercicioMap[reg.ejercicioId]?.nombre ?? `Ejercicio #${reg.ejercicioId}`;
         const fecha = new Date(reg.fecha).toLocaleDateString('es-ES', {
           day: '2-digit', month: 'short', year: 'numeric',
         });
         return (
           <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm">
             <View className="flex-row items-center justify-between">
-              <Text className="font-semibold text-gray-900">Ejercicio #{reg.ejercicioId}</Text>
+              <Text className="font-semibold text-gray-900">{nombre}</Text>
               <Text className="text-xs text-gray-400">{fecha}</Text>
             </View>
             <View className="mt-2 flex-row gap-4">

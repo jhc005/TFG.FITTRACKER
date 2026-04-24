@@ -66,6 +66,9 @@ public class SecurityConfig {
                         // ── VINCULACIÓN ────────────────────────────────────────
                         .requestMatchers("/api/vinculacion/**").hasRole("USUARIO")
 
+                        // ── AUTH PÚBLICO ───────────────────────────────────────
+                        .requestMatchers(HttpMethod.POST, "/api/auth/verificar-entrenador").permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)

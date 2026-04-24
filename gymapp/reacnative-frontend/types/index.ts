@@ -20,11 +20,38 @@ export interface DocumentoEntrenadorResponse {
   fechaSubida: string;
 }
 
+export type SexoUsuario = 'MASCULINO' | 'FEMENINO';
+export type NivelActividad = 'SEDENTARIA' | 'LIGERA' | 'MODERADA' | 'INTENSA' | 'MUY_INTENSA';
+export type ObjetivoUsuario = 'PERDER_PESO' | 'MANTENER' | 'GANAR_MUSCULO';
+
 export interface UsuarioResponse {
   id: string;
   nombre: string;
   fotoUrl: string | null;
+  peso: number | null;
+  altura: number | null;
+  edad: number | null;
+  sexo: SexoUsuario | null;
+  actividadDiaria: NivelActividad | null;
+  objetivo: ObjetivoUsuario | null;
+  caloriasObjetivo: number | null;
   fechaRegistro: string;
+}
+
+export interface UsuarioEntrenadorResponse {
+  id: number;
+  usuarioId: string;
+  entrenadorId: string;
+  fechaVinculacion: string;
+}
+
+export interface ActividadDiariaResponse {
+  id: number;
+  usuarioId: string;
+  pasos: number | null;
+  kmRecorridos: number | null;
+  caloriasGastadas: number | null;
+  fecha: string;
 }
 
 export type DiaSemana = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo';

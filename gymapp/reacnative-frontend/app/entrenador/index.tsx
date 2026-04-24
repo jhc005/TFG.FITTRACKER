@@ -26,6 +26,10 @@ import {
   crearReceta,
   actualizarReceta,
   eliminarReceta,
+  getMisRutinas,
+  crearRutina,
+  actualizarRutina,
+  eliminarRutina,
   type EjercicioPayload,
   type RecetaPayload,
 } from '../../api/clienteApi';
@@ -35,11 +39,12 @@ import type {
   UsuarioResponse,
   EjercicioResponse,
   RecetaResponse,
+  RutinaResponse,
   TipoReceta,
   ObjetivoReceta,
 } from '../../types';
 
-type Tab = 'clientes' | 'ejercicios' | 'recetas';
+type Tab = 'clientes' | 'ejercicios' | 'rutinas' | 'recetas';
 
 const TIPOS_RECETA: { valor: TipoReceta; etiqueta: string }[] = [
   { valor: 'desayuno', etiqueta: 'Desayuno' },
@@ -62,6 +67,7 @@ export default function EntrenadorHome() {
   const [entrenador, setEntrenador] = useState<EntrenadorResponse | null>(null);
   const [clientes, setClientes] = useState<UsuarioResponse[]>([]);
   const [ejercicios, setEjercicios] = useState<EjercicioResponse[]>([]);
+  const [rutinas, setRutinas] = useState<RutinaResponse[]>([]);
   const [recetas, setRecetas] = useState<RecetaResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -75,6 +81,14 @@ export default function EntrenadorHome() {
   const [ejVideoUrl, setEjVideoUrl] = useState('');
   const [guardandoEj, setGuardandoEj] = useState(false);
   const [errorEj, setErrorEj] = useState<string | null>(null);
+
+  // ── Modal rutina ─────────────────────────────────────────────────────────────
+  const [modalRut, setModalRut] = useState(false);
+  const [rutEditando, setRutEditando] = useState<RutinaResponse | null>(null);
+  const [rutNombre, setRutNombre] = useState('');
+  const [rutNivel, setRutNivel] = useState('1');
+  const [guardandoRut, setGuardandoRut] = useState(false);
+  const [errorRut, setErrorRut] = useState<string | null>(null);
 
   // ── Modal receta ─────────────────────────────────────────────────────────────
   const [modalRec, setModalRec] = useState(false);
@@ -97,15 +111,17 @@ export default function EntrenadorHome() {
     if (!token || !userId) return;
     try {
       setError(null);
-      const [perfil, usuarios, ejs, recs] = await Promise.all([
+      const [perfil, usuarios, ejs, ruts, recs] = await Promise.all([
         getEntrenadorPerfil(userId, token),
         getMisUsuarios(token),
         getMisEjercicios(token),
+        getMisRutinas(token),
         getMisRecetas(token),
       ]);
       setEntrenador(perfil);
       setClientes(usuarios);
       setEjercicios(ejs);
+      setRutinas(ruts);
       setRecetas(recs);
     } catch {
       setError('No se pudieron cargar los datos. Comprueba tu conexión.');
@@ -136,6 +152,55 @@ export default function EntrenadorHome() {
 
   const iniciales = (nombre: string) =>
     nombre.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+
+  // ── Handlers rutinas ─────────────────────────────────────────────────────────
+
+  const abrirModalRutina = (rut?: RutinaResponse) => {
+    setRutEditando(rut ?? null);
+    setRutNombre(rut?.nombre ?? '');
+    setRutNivel(rut ? String(rut.nivel) : '1');
+    setErrorRut(null);
+    setModalRut(true);
+  };
+
+  const handleGuardarRutina = async () => {
+    if (!rutNombre.trim()) { setErrorRut('El nombre es obligatorio'); return; }
+    if (!token) return;
+    setGuardandoRut(true);
+    setErrorRut(null);
+    try {
+      if (rutEditando) {
+        const actualizada = await actualizarRutina(rutEditando.id, rutNombre.trim(), parseInt(rutNivel) || 1, token);
+        setRutinas((prev: RutinaResponse[]) => prev.map((r) => r.id === actualizada.id ? actualizada : r));
+      } else {
+        const nueva = await crearRutina(rutNombre.trim(), parseInt(rutNivel) || 1, token);
+        setRutinas((prev: RutinaResponse[]) => [...prev, nueva]);
+      }
+      setModalRut(false);
+    } catch {
+      setErrorRut('No se pudo guardar la rutina. Inténtalo de nuevo.');
+    } finally {
+      setGuardandoRut(false);
+    }
+  };
+
+  const handleEliminarRutina = (rut: RutinaResponse) => {
+    Alert.alert('Eliminar rutina', `¿Eliminar "${rut.nombre}"?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar', style: 'destructive',
+        onPress: async () => {
+          if (!token) return;
+          try {
+            await eliminarRutina(rut.id, token);
+            setRutinas((prev: RutinaResponse[]) => prev.filter((r) => r.id !== rut.id));
+          } catch {
+            Alert.alert('Error', 'No se pudo eliminar la rutina.');
+          }
+        },
+      },
+    ]);
+  };
 
   // ── Handlers ejercicios ──────────────────────────────────────────────────────
 
@@ -331,6 +396,7 @@ export default function EntrenadorHome() {
             {([
               ['clientes', 'people-outline', `Clientes (${clientes.length})`],
               ['ejercicios', 'barbell-outline', `Ejercicios (${ejercicios.length})`],
+              ['rutinas', 'list-outline', `Rutinas (${rutinas.length})`],
               ['recetas', 'nutrition-outline', `Recetas (${recetas.length})`],
             ] as [Tab, string, string][]).map(([key, icon, label]) => (
               <TouchableOpacity
@@ -430,6 +496,55 @@ export default function EntrenadorHome() {
           />
         )}
 
+        {tab === 'rutinas' && (
+          <FlatList
+            data={rutinas}
+            keyExtractor={(r) => String(r.id)}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />}
+            contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+            ListHeaderComponent={
+              <TouchableOpacity
+                onPress={() => abrirModalRutina()}
+                className="mb-4 flex-row items-center justify-center rounded-2xl bg-indigo-600 py-3 gap-2"
+              >
+                <Ionicons name="add" size={20} color="white" />
+                <Text className="font-semibold text-white">Nueva rutina</Text>
+              </TouchableOpacity>
+            }
+            ListEmptyComponent={
+              <View className="items-center py-12">
+                <Ionicons name="list-outline" size={48} color="#9CA3AF" />
+                <Text className="mt-4 text-center text-gray-400">
+                  Aún no tienes rutinas.{'\n'}Crea la primera para que tus clientes puedan seguirla.
+                </Text>
+              </View>
+            }
+            renderItem={({ item: rut }: { item: RutinaResponse }) => (
+              <TouchableOpacity
+                onPress={() => router.push(`/entrenador/cliente/rutina/${rut.id}` as any)}
+                className="mb-3 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
+              >
+                <View className="h-10 w-10 items-center justify-center rounded-xl bg-indigo-100">
+                  <Text className="font-bold text-indigo-600">{rut.nivel}</Text>
+                </View>
+                <View className="ml-3 flex-1">
+                  <Text className="font-semibold text-gray-900">{rut.nombre}</Text>
+                  <Text className="mt-0.5 text-xs text-gray-400">Nivel {rut.nivel}</Text>
+                </View>
+                <View className="flex-row items-center gap-2">
+                  <TouchableOpacity onPress={() => abrirModalRutina(rut)} className="p-1">
+                    <Ionicons name="pencil-outline" size={18} color="#4F46E5" />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => handleEliminarRutina(rut)} className="p-1">
+                    <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                  </TouchableOpacity>
+                  <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+                </View>
+              </TouchableOpacity>
+            )}
+          />
+        )}
+
         {tab === 'recetas' && (
           <SectionList
             sections={(['desayuno', 'comida', 'cena', 'snack'] as const)
@@ -507,6 +622,67 @@ export default function EntrenadorHome() {
           />
         )}
       </View>
+
+      {/* ── Modal Rutina ────────────────────────────────────────────────────── */}
+      <Modal visible={modalRut} animationType="slide" transparent onRequestClose={() => setModalRut(false)}>
+        <View className="flex-1 justify-end bg-black/40">
+          <View className="rounded-t-3xl bg-white p-6">
+            <View className="mb-5 flex-row items-center justify-between">
+              <Text className="text-lg font-bold text-gray-900">
+                {rutEditando ? 'Editar rutina' : 'Nueva rutina'}
+              </Text>
+              <TouchableOpacity onPress={() => setModalRut(false)}>
+                <Ionicons name="close" size={24} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
+
+            <Text className="mb-2 text-sm font-medium text-gray-700">Nombre *</Text>
+            <TextInput
+              value={rutNombre}
+              onChangeText={(t) => { setRutNombre(t); setErrorRut(null); }}
+              placeholder="Ej. Rutina de fuerza"
+              placeholderTextColor="#9CA3AF"
+              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+            />
+
+            <Text className="mb-2 text-sm font-medium text-gray-700">Nivel (1–5)</Text>
+            <View className="mb-6 flex-row gap-2">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <TouchableOpacity
+                  key={n}
+                  onPress={() => setRutNivel(String(n))}
+                  className={`flex-1 items-center rounded-xl py-3 ${rutNivel === String(n) ? 'bg-indigo-600' : 'bg-gray-100'}`}
+                >
+                  <Text className={`font-bold ${rutNivel === String(n) ? 'text-white' : 'text-gray-600'}`}>{n}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {errorRut && (
+              <View className="mb-4 flex-row items-center rounded-xl bg-red-50 px-4 py-3">
+                <Ionicons name="alert-circle-outline" size={16} color="#DC2626" />
+                <Text className="ml-2 flex-1 text-sm text-red-600">{errorRut}</Text>
+              </View>
+            )}
+
+            <View className="flex-row gap-3">
+              <TouchableOpacity onPress={() => setModalRut(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
+                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleGuardarRutina}
+                disabled={guardandoRut}
+                className={`flex-1 items-center rounded-xl py-3 ${guardandoRut ? 'bg-indigo-300' : 'bg-indigo-600'}`}
+              >
+                {guardandoRut
+                  ? <ActivityIndicator color="white" size="small" />
+                  : <Text className="font-semibold text-white">Guardar</Text>
+                }
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* ── Modal Ejercicio ─────────────────────────────────────────────────── */}
       <Modal visible={modalEj} animationType="slide" transparent onRequestClose={() => setModalEj(false)}>

@@ -2,6 +2,7 @@ import {
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import { auth } from '../config/firebase';
 import { apiClient, withAuth } from './client';
@@ -25,6 +26,42 @@ export async function signUp(email: string, password: string) {
 /** Cierra sesión en Firebase */
 export async function signOut() {
   await firebaseSignOut(auth);
+}
+
+/**
+ * Recuperación de contraseña para usuarios normales.
+ * Firebase envía directamente el email de restablecimiento.
+ */
+export async function enviarRecuperacionUsuario(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
+}
+
+/**
+ * Recuperación para entrenadores: primero verifica en el backend que el
+ * entrenador exista y esté activo; si es así, manda el email de Firebase.
+ * Lanza un error con código descriptivo si no supera la verificación.
+ */
+export async function enviarRecuperacionEntrenador(email: string): Promise<void> {
+  let status: number;
+  try {
+    await apiClient.post('/api/auth/verificar-entrenador', { email: email.trim() });
+    status = 200;
+  } catch (e: any) {
+    status = e?.response?.status ?? 0;
+  }
+
+  if (status === 200) {
+    await sendPasswordResetEmail(auth, email.trim());
+    return;
+  }
+  if (status === 403) {
+    const err: any = new Error('cuenta_no_activa');
+    err.code = 'cuenta_no_activa';
+    throw err;
+  }
+  const err: any = new Error('usuario_no_encontrado');
+  err.code = 'usuario_no_encontrado';
+  throw err;
 }
 
 /**
