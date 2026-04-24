@@ -15,17 +15,6 @@ export async function getAllEntrenadores(token: string): Promise<EntrenadorRespo
   return data;
 }
 
-/** Devuelve solo los entrenadores pendientes de validación */
-export async function getEntrenadoresPendientes(
-  token: string
-): Promise<EntrenadorResponse[]> {
-  const { data } = await apiClient.get<EntrenadorResponse[]>(
-    `${BASE}/entrenadores/pendientes`,
-    withAuth(token)
-  );
-  return data;
-}
-
 /** Devuelve el detalle completo de un entrenador con sus documentos */
 export async function getEntrenadorDetalle(
   id: string,

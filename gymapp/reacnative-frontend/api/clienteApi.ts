@@ -7,6 +7,8 @@ import type {
   RutinaEjercicioResponse,
   RegistroEntrenamientoResponse,
   DiaSemana,
+  TipoReceta,
+  ObjetivoReceta,
 } from '../types';
 
 // ── Dieta ────────────────────────────────────────────────────────────────────
@@ -152,4 +154,68 @@ export async function getRegistrosCliente(
     withAuth(token)
   );
   return data;
+}
+
+// ── Gestión de ejercicios propios ─────────────────────────────────────────────
+
+export interface EjercicioPayload {
+  nombre: string;
+  descripcion?: string;
+  videoUrl?: string;
+}
+
+export async function crearEjercicio(
+  payload: EjercicioPayload,
+  token: string
+): Promise<EjercicioResponse> {
+  const { data } = await apiClient.post<EjercicioResponse>('/api/ejercicios', payload, withAuth(token));
+  return data;
+}
+
+export async function actualizarEjercicio(
+  id: number,
+  payload: EjercicioPayload,
+  token: string
+): Promise<EjercicioResponse> {
+  const { data } = await apiClient.put<EjercicioResponse>(`/api/ejercicios/${id}`, payload, withAuth(token));
+  return data;
+}
+
+export async function eliminarEjercicio(id: number, token: string): Promise<void> {
+  await apiClient.delete(`/api/ejercicios/${id}`, withAuth(token));
+}
+
+// ── Gestión de recetas propias ────────────────────────────────────────────────
+
+export interface RecetaPayload {
+  nombre: string;
+  tipo: TipoReceta;
+  objetivoApto: ObjetivoReceta;
+  proteinas?: number;
+  carbohidratos?: number;
+  grasas?: number;
+  calorias_totales?: number;
+  instrucciones?: string;
+  fotoUrl?: string;
+}
+
+export async function crearReceta(
+  payload: RecetaPayload,
+  token: string
+): Promise<RecetaResponse> {
+  const { data } = await apiClient.post<RecetaResponse>('/api/recetas', payload, withAuth(token));
+  return data;
+}
+
+export async function actualizarReceta(
+  id: number,
+  payload: RecetaPayload,
+  token: string
+): Promise<RecetaResponse> {
+  const { data } = await apiClient.put<RecetaResponse>(`/api/recetas/${id}`, payload, withAuth(token));
+  return data;
+}
+
+export async function eliminarReceta(id: number, token: string): Promise<void> {
+  await apiClient.delete(`/api/recetas/${id}`, withAuth(token));
 }

@@ -15,3 +15,11 @@ export async function getMisUsuarios(token: string): Promise<UsuarioResponse[]> 
   const { data } = await apiClient.get<UsuarioResponse[]>(`${BASE}/mis-usuarios`, withAuth(token));
   return data;
 }
+
+export async function registrarEntrenador(
+  token: string,
+  payload: { id: string; nombre: string; fotoUrl?: string }
+): Promise<EntrenadorResponse> {
+  const { data } = await apiClient.post<EntrenadorResponse>(BASE, payload, withAuth(token));
+  return data;
+}

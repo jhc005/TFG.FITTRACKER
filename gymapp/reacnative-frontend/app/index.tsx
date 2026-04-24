@@ -47,6 +47,8 @@ export default function LoginScreen() {
         router.replace('/admin' as any);
       } else if (rol === 'entrenador') {
         router.replace('/entrenador' as any);
+      } else if (rol === 'pendiente') {
+        router.replace('/pendiente' as any);
       } else {
         router.replace('/usuario' as any);
       }
@@ -169,6 +171,23 @@ export default function LoginScreen() {
               <Text className="text-base font-bold text-white">Iniciar sesión</Text>
             )}
           </TouchableOpacity>
+
+          {/* Link a registro */}
+          <View className="mt-6 items-center">
+            <Text className="text-sm text-gray-500">¿No tienes cuenta?</Text>
+            <TouchableOpacity
+              onPress={() =>
+                router.push(
+                  modo === 'entrenador'
+                    ? ('/register/entrenador' as any)
+                    : ('/register/usuario' as any)
+                )
+              }
+              className="mt-1"
+            >
+              <Text className="text-sm font-semibold text-indigo-600">Regístrate aquí</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

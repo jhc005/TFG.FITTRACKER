@@ -37,7 +37,7 @@ Plataforma de gestión fitness que conecta entrenadores personales con sus clien
 │           Spring Boot 4.0 — API REST                │
 │              Puerto 8080                            │
 │                                                     │
-│  Spring Security  ←→  Firebase Admin SDK           │
+│  Spring Security  ←→  Firebase Admin SDK            │
 │  (valida JWT de Firebase en cada request)           │
 └──────────────┬──────────────────┬───────────────────┘
                │                  │

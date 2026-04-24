@@ -35,10 +35,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/entrenadores").hasRole("USUARIO")
                         // Consulta propia y gestión de usuarios vinculados
                         .requestMatchers("/api/entrenadores/mis-usuarios/**").hasRole("ENTRENADOR")
-                        // Documentos: el propio entrenador los sube, consulta y elimina
-                        .requestMatchers(HttpMethod.POST, "/api/documentos-entrenador").hasRole("ENTRENADOR")
-                        .requestMatchers(HttpMethod.GET, "/api/documentos-entrenador/**").hasRole("ENTRENADOR")
-                        .requestMatchers(HttpMethod.DELETE, "/api/documentos-entrenador/**").hasRole("ENTRENADOR")
+                        // Documentos: entrenadores activos y pendientes pueden subir, consultar y eliminar
+                        .requestMatchers(HttpMethod.POST, "/api/documentos-entrenador").hasAnyRole("ENTRENADOR", "PENDIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/documentos-entrenador/**").hasAnyRole("ENTRENADOR", "PENDIENTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/documentos-entrenador/**").hasAnyRole("ENTRENADOR", "PENDIENTE")
 
                         // ── CONTENIDO (ejercicios, rutinas, recetas) ───────────
                         // Escritura solo para entrenadores
