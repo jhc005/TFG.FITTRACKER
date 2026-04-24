@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -50,6 +51,7 @@ public class EntrenadorPersistenceAdapter implements EntrenadorRepositoryPort {
 
     @Override
     public Entrenador update(String id, Entrenador entrenador) {
+        if (!repository.existsById(id)) throw new NoSuchElementException("Entrenador no encontrado con id: " + id);
         entrenador.setId(id);
         return mapper.toDomain(repository.save(mapper.toJpaEntity(entrenador)));
     }

@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -55,6 +56,7 @@ public class RecetaPersistenceAdapter implements RecetaRepositoryPort {
 
     @Override
     public Receta update(Integer id, Receta receta) {
+        if (!repository.existsById(id)) throw new NoSuchElementException("Receta no encontrada con id: " + id);
         receta.setId(id);
         RecetaJpaEntity entity = mapper.toJpaEntity(receta);
         return mapper.toDomain(repository.save(entity));

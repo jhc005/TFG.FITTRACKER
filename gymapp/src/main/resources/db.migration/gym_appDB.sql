@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS ejercicios (
 CREATE TABLE IF NOT EXISTS rutinas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-    nivel INT CHECK (nivel BETWEEN 1 AND 3),
+    nivel INT CHECK (nivel BETWEEN 1 AND 5),
     es_personalizada BOOLEAN DEFAULT FALSE,
     creado_por VARCHAR(255),
     FOREIGN KEY (creado_por) REFERENCES entrenadores(id) ON DELETE CASCADE

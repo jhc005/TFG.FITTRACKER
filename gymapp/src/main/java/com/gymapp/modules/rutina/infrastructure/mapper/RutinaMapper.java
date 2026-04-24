@@ -19,7 +19,6 @@ public class RutinaMapper {
                 .nombre(request.getNombre())
                 .nivel(request.getNivel())
                 .esPersonalizada(request.getEsPersonalizada())
-                .creadoPor(request.getCreadoPor())
                 .build();
     }
 

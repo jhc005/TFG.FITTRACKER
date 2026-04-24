@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -47,6 +48,7 @@ public class EjercicioPersistenceAdapter implements EjercicioRepositoryPort {
 
     @Override
     public Ejercicio update(Integer id, Ejercicio ejercicio) {
+        if (!repository.existsById(id)) throw new NoSuchElementException("Ejercicio no encontrado con id: " + id);
         ejercicio.setId(id);
         EjercicioJpaEntity entity = mapper.toJpaEntity(ejercicio);
         return mapper.toDomain(repository.save(entity));

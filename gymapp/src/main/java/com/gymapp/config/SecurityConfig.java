@@ -31,6 +31,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // ── ENTRENADOR ─────────────────────────────────────────
+                        // Perfil público de entrenador (sin codigoAcceso en respuesta sería ideal, pero se restringe por rol)
+                        .requestMatchers(HttpMethod.GET, "/api/entrenadores/{id}").hasAnyRole("USUARIO", "ENTRENADOR", "ADMIN")
                         // Registro: cualquier usuario autenticado sin rol en BD aún (ROLE_USUARIO por defecto)
                         .requestMatchers(HttpMethod.POST, "/api/entrenadores").hasRole("USUARIO")
                         // Edición de perfil propio
@@ -60,6 +62,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/rutina-ejercicios/**").hasAnyRole("USUARIO", "ENTRENADOR")
 
                         // ── USUARIO ────────────────────────────────────────────
+                        // Entrenadores pueden consultar el perfil de un usuario (cliente vinculado)
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios/{id}").hasAnyRole("USUARIO", "ENTRENADOR")
                         .requestMatchers("/api/usuarios/**").hasRole("USUARIO")
                         .requestMatchers("/api/actividad-diaria/**").hasRole("USUARIO")
                         .requestMatchers("/api/registros/**").hasRole("USUARIO")

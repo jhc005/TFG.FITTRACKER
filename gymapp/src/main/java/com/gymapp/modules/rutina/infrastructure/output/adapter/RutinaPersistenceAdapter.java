@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -47,6 +48,7 @@ public class RutinaPersistenceAdapter implements RutinaRepositoryPort {
 
     @Override
     public Rutina update(Integer id, Rutina rutina) {
+        if (!repository.existsById(id)) throw new NoSuchElementException("Rutina no encontrada con id: " + id);
         rutina.setId(id);
         RutinaJpaEntity entity = mapper.toJpaEntity(rutina);
         return mapper.toDomain(repository.save(entity));
