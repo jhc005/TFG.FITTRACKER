@@ -1001,12 +1001,14 @@ function ClienteCard({
   readonly cliente: UsuarioResponse;
   readonly onPress: () => void;
 }) {
-  const iniciales = cliente.nombre
-    .split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  const iniciales = (cliente.nombre ?? '')
+    .split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
 
-  const fecha = new Date(cliente.fechaRegistro).toLocaleDateString('es-ES', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+  const fecha = cliente.fechaRegistro
+    ? new Date(cliente.fechaRegistro).toLocaleDateString('es-ES', {
+        day: '2-digit', month: 'short', year: 'numeric',
+      })
+    : '—';
 
   return (
     <TouchableOpacity

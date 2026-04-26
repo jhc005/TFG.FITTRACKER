@@ -8,9 +8,9 @@ import com.gymapp.modules.entrenador.infrastructure.mapper.EntrenadorMapper;
 import com.gymapp.modules.registroEntrenamiento.application.RegistroEntrenamientoService;
 import com.gymapp.modules.registroEntrenamiento.application.dto.RegistroEntrenamientoResponse;
 import com.gymapp.modules.registroEntrenamiento.infrastructure.mapper.RegistroEntrenamientoMapper;
+import com.gymapp.modules.usuario.application.UsuarioService;
+import com.gymapp.modules.usuario.application.dto.UsuarioResponse;
 import com.gymapp.modules.usuarioEntrenador.application.UsuarioEntrenadorService;
-import com.gymapp.modules.usuarioEntrenador.application.dto.UsuarioEntrenadorResponse;
-import com.gymapp.modules.usuarioEntrenador.domain.model.UsuarioEntrenador;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -29,6 +29,7 @@ public class EntrenadorController {
     private final EntrenadorService entrenadorService;
     private final EntrenadorMapper entrenadorMapper;
     private final UsuarioEntrenadorService usuarioEntrenadorService;
+    private final UsuarioService usuarioService;
     private final RegistroEntrenamientoService registroEntrenamientoService;
     private final RegistroEntrenamientoMapper registroEntrenamientoMapper;
 
@@ -76,13 +77,13 @@ public class EntrenadorController {
         return ResponseEntity.ok(entrenadorMapper.toResponse(updated));
     }
 
-    // Entrenador: lista sus usuarios vinculados
+    // Entrenador: lista sus usuarios vinculados con sus datos completos
     @GetMapping("/mis-usuarios")
-    public ResponseEntity<List<UsuarioEntrenadorResponse>> getMisUsuarios(Authentication authentication) {
-        List<UsuarioEntrenadorResponse> response = usuarioEntrenadorService
+    public ResponseEntity<List<UsuarioResponse>> getMisUsuarios(Authentication authentication) {
+        List<UsuarioResponse> response = usuarioEntrenadorService
                 .findByEntrenadorId(authentication.getName())
                 .stream()
-                .map(this::toVinculoResponse)
+                .map(v -> usuarioService.findById(v.getUsuarioId()))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
@@ -101,12 +102,4 @@ public class EntrenadorController {
         return ResponseEntity.ok(response);
     }
 
-    private UsuarioEntrenadorResponse toVinculoResponse(UsuarioEntrenador v) {
-        return UsuarioEntrenadorResponse.builder()
-                .id(v.getId())
-                .usuarioId(v.getUsuarioId())
-                .entrenadorId(v.getEntrenadorId())
-                .fechaVinculacion(v.getFechaVinculacion())
-                .build();
-    }
 }

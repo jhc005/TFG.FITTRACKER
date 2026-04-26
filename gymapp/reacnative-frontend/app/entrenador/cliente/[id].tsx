@@ -10,7 +10,7 @@ import {
   Modal,
   ScrollView,
 } from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../../store/store';
 import {
@@ -18,26 +18,23 @@ import {
   getMisRecetas,
   asignarReceta,
   eliminarDietaEntrada,
-  getMisRutinas,
   getMisEjercicios,
   getRegistrosCliente,
 } from '../../../api/clienteApi';
 import type {
   MiDietaResponse,
   RecetaResponse,
-  RutinaResponse,
   EjercicioResponse,
   RegistroEntrenamientoResponse,
   DiaSemana,
 } from '../../../types';
 
-type Tab = 'dieta' | 'rutinas' | 'progreso';
+type Tab = 'dieta' | 'progreso';
 
 const DIAS: DiaSemana[] = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 
 export default function ClienteDetalle() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
   const { token } = useAuthStore();
 
   const [tab, setTab] = useState<Tab>('dieta');
@@ -46,7 +43,6 @@ export default function ClienteDetalle() {
 
   const [dieta, setDieta] = useState<MiDietaResponse[]>([]);
   const [recetas, setRecetas] = useState<RecetaResponse[]>([]);
-  const [rutinas, setRutinas] = useState<RutinaResponse[]>([]);
   const [ejercicios, setEjercicios] = useState<EjercicioResponse[]>([]);
   const [registros, setRegistros] = useState<RegistroEntrenamientoResponse[]>([]);
 
@@ -58,22 +54,20 @@ export default function ClienteDetalle() {
 
   const cargarDatos = useCallback(async () => {
     if (!token || !id) return;
-    try {
-      const [d, r, rt, ej, reg] = await Promise.all([
-        getDietaUsuario(id, token),
-        getMisRecetas(token),
-        getMisRutinas(token),
-        getMisEjercicios(token),
-        getRegistrosCliente(id, token),
-      ]);
-      setDieta(d);
-      setRecetas(r);
-      setRutinas(rt);
-      setEjercicios(ej);
-      setRegistros(reg);
-    } catch {
-      Alert.alert('Error', 'No se pudieron cargar los datos del cliente.');
-    }
+    const [d, r, ej, reg] = await Promise.allSettled([
+      getDietaUsuario(id, token),
+      getMisRecetas(token),
+      getMisEjercicios(token),
+      getRegistrosCliente(id, token),
+    ]);
+    if (d.status === 'fulfilled') setDieta(d.value);
+    else console.warn('Error dieta:', d.reason);
+    if (r.status === 'fulfilled') setRecetas(r.value);
+    else console.warn('Error recetas:', r.reason);
+    if (ej.status === 'fulfilled') setEjercicios(ej.value);
+    else console.warn('Error ejercicios:', ej.reason);
+    if (reg.status === 'fulfilled') setRegistros(reg.value);
+    else console.warn('Error registros:', reg.reason);
   }, [token, id]);
 
   useEffect(() => {
@@ -147,7 +141,7 @@ export default function ClienteDetalle() {
       <View className="flex-1 bg-gray-50">
         {/* Tabs */}
         <View className="flex-row bg-white border-b border-gray-200">
-          {([['dieta', 'nutrition-outline', 'Dieta'], ['rutinas', 'barbell-outline', 'Rutinas'], ['progreso', 'stats-chart-outline', 'Progreso']] as [Tab, string, string][]).map(
+          {([['dieta', 'nutrition-outline', 'Dieta'], ['progreso', 'stats-chart-outline', 'Progreso']] as [Tab, string, string][]).map(
             ([key, icon, label]) => (
               <TouchableOpacity
                 key={key}
@@ -172,14 +166,6 @@ export default function ClienteDetalle() {
             onRefresh={handleRefresh}
             onEliminar={handleEliminarDieta}
             onAñadir={() => setModalDieta(true)}
-          />
-        )}
-        {tab === 'rutinas' && (
-          <TabRutinas
-            rutinas={rutinas}
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            onDetalle={(rutina) => router.push(`/entrenador/cliente/rutina/${rutina.id}` as any)}
           />
         )}
         {tab === 'progreso' && (
@@ -314,55 +300,6 @@ function TabDieta({
           </View>
         );
       }}
-    />
-  );
-}
-
-function TabRutinas({
-  rutinas, refreshing, onRefresh, onDetalle,
-}: {
-  rutinas: RutinaResponse[];
-  refreshing: boolean;
-  onRefresh: () => void;
-  onDetalle: (r: RutinaResponse) => void;
-}) {
-  return (
-    <FlatList
-      data={rutinas}
-      keyExtractor={(r: RutinaResponse) => String(r.id)}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#4F46E5']} />}
-      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-      ListHeaderComponent={
-        <View className="mb-4 flex-row items-center rounded-xl bg-indigo-50 px-4 py-3">
-          <Ionicons name="information-circle-outline" size={16} color="#4F46E5" />
-          <Text className="ml-2 flex-1 text-xs text-indigo-700">
-            Gestiona las rutinas desde tu panel principal. Aquí puedes ver y editar su contenido.
-          </Text>
-        </View>
-      }
-      ListEmptyComponent={
-        <View className="items-center py-12">
-          <Ionicons name="barbell-outline" size={48} color="#9CA3AF" />
-          <Text className="mt-4 text-center text-gray-400">
-            Aún no tienes rutinas creadas.{'\n'}Créalas desde tu panel principal.
-          </Text>
-        </View>
-      }
-      renderItem={({ item: rutina }: { item: RutinaResponse }) => (
-        <TouchableOpacity
-          onPress={() => onDetalle(rutina)}
-          className="mb-3 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
-        >
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-indigo-100">
-            <Text className="font-bold text-indigo-600">{rutina.nivel}</Text>
-          </View>
-          <View className="ml-3 flex-1">
-            <Text className="font-semibold text-gray-900">{rutina.nombre}</Text>
-            <Text className="text-xs text-gray-400">Nivel {rutina.nivel}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
-        </TouchableOpacity>
-      )}
     />
   );
 }

@@ -54,4 +54,20 @@ public class MiDietaService {
         }
         miDietaRepositoryPort.delete(id);
     }
+
+    public void deleteIfOwnerOrEntrenador(Integer id, String callerId) {
+        MiDieta existing = miDietaRepositoryPort.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Entrada de dieta no encontrada"));
+
+        boolean esOwner = existing.getUsuarioId().equals(callerId);
+        boolean esEntrenadorVinculado = !esOwner && usuarioEntrenadorService
+                .findByUsuarioId(existing.getUsuarioId())
+                .map(v -> v.getEntrenadorId().equals(callerId))
+                .orElse(false);
+
+        if (!esOwner && !esEntrenadorVinculado) {
+            throw new AccessDeniedException("No tienes permiso para eliminar esta entrada de dieta");
+        }
+        miDietaRepositoryPort.delete(id);
+    }
 }

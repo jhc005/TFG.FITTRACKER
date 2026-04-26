@@ -1,5 +1,7 @@
 package com.gymapp.modules.rutina.application.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -17,6 +19,8 @@ public class RutinaRequest {
     private String nombre;
 
     @NotNull
+    @Min(1)
+    @Max(5)
     private Integer nivel;
 
     @NotNull

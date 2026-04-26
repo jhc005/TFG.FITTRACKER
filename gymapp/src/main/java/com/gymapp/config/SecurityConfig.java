@@ -67,7 +67,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/usuarios/**").hasRole("USUARIO")
                         .requestMatchers("/api/actividad-diaria/**").hasRole("USUARIO")
                         .requestMatchers("/api/registros/**").hasRole("USUARIO")
-                        .requestMatchers("/api/mi-dieta/**").hasRole("USUARIO")
+                        .requestMatchers("/api/mi-dieta/**").hasAnyRole("USUARIO", "ENTRENADOR")
 
                         // ── VINCULACIÓN ────────────────────────────────────────
                         .requestMatchers("/api/vinculacion/**").hasRole("USUARIO")
