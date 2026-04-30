@@ -188,6 +188,8 @@ export interface UsuarioUpdatePayload {
   peso?: number;
   altura?: number;
   edad?: number;
+  sexo?: Sexo;
+  actividadDiaria?: ActividadDiaria;
   objetivo?: Objetivo;
 }
 

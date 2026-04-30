@@ -5,7 +5,7 @@ Lo que falta o tiene huecos importantes
 
 
 Prompt:
-Diseña la interfaz y funcionalidad de una aplicación móvil de fitness donde el usuario está vinculado a un entrenador mediante un código. Una vez introducido el código del entrenador, el usuario solo podrá ver el contenido que dicho entrenador le haya asignado.
+Diseña la interfaz y funcionalidad de la pantalla del usuario donde el usuario está vinculado a un entrenador mediante el código. Una vez introducido el código del entrenador, el usuario solo podrá ver el contenido que dicho entrenador le haya asignado.
 La aplicación debe incluir las siguientes pantallas y funcionalidades:
 
 

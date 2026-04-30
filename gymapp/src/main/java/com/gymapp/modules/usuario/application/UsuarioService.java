@@ -44,10 +44,13 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id));
 
         // Solo se aplican los campos editables por el usuario
-        if (request.getPeso() != null)    existing.setPeso(request.getPeso());
-        if (request.getAltura() != null)  existing.setAltura(request.getAltura());
-        if (request.getEdad() != null)    existing.setEdad(request.getEdad());
-        if (request.getObjetivo() != null) existing.setObjetivo(request.getObjetivo());
+        if (request.getNombre() != null && !request.getNombre().isBlank()) existing.setNombre(request.getNombre());
+        if (request.getPeso() != null)             existing.setPeso(request.getPeso());
+        if (request.getAltura() != null)           existing.setAltura(request.getAltura());
+        if (request.getEdad() != null)             existing.setEdad(request.getEdad());
+        if (request.getSexo() != null)             existing.setSexo(request.getSexo());
+        if (request.getActividadDiaria() != null)  existing.setActividadDiaria(request.getActividadDiaria());
+        if (request.getObjetivo() != null)         existing.setObjetivo(request.getObjetivo());
         existing.setFotoUrl(request.getFotoUrl());
 
         // Recalcular calorías objetivo automáticamente
