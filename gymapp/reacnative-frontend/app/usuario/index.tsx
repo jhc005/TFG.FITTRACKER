@@ -418,6 +418,23 @@ export default function UsuarioHome() {
               </View>
             </View>
 
+            {/* Asistente nutricional IA */}
+            <TouchableOpacity
+              onPress={() => router.push('/usuario/chat-nutricion' as any)}
+              className="mb-4 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
+            >
+              <View className="mr-3 h-12 w-12 items-center justify-center rounded-xl bg-indigo-100">
+                <Ionicons name="sparkles" size={22} color="#4F46E5" />
+              </View>
+              <View className="flex-1">
+                <Text className="font-semibold text-gray-900">Asistente nutricional IA</Text>
+                <Text className="mt-0.5 text-xs text-gray-400">
+                  Envía una foto de un plato y descubre sus macros
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+            </TouchableOpacity>
+
             {!entrenadorId && (
               <View className="rounded-2xl bg-amber-50 p-4">
                 <View className="flex-row items-center gap-2">

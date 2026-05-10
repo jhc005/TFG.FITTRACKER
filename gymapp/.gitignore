@@ -33,3 +33,5 @@ build/
 .vscode/
 
 firebase-service-account.json
+.env.properties
+.env

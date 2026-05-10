@@ -138,3 +138,22 @@ CREATE TABLE IF NOT EXISTS actividad_diaria (
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
+
+-- 14. TABLA DE ANÁLISIS NUTRICIONAL (Chat IA: foto de receta -> macros)
+CREATE TABLE IF NOT EXISTS analisis_nutricional (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id VARCHAR(255) NOT NULL,
+    foto_url VARCHAR(500) NOT NULL,
+    mensaje_usuario TEXT,
+    nombre_plato VARCHAR(150),
+    proteinas FLOAT,
+    carbohidratos FLOAT,
+    grasas FLOAT,
+    calorias INT,
+    ingredientes TEXT,
+    confianza FLOAT,
+    resumen TEXT,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    INDEX idx_usuario_fecha (usuario_id, fecha_creacion DESC)
+);

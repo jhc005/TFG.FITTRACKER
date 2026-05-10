@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:./.env.properties,optional:file:./gymapp/.env.properties
   application:
     name: gymAppDB
   datasource:
@@ -14,6 +16,22 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
 
 server:
   port: 8080
+
+openai:
+  api:
+    key: ${OPENAI_API_KEY:}
+  model: gpt-4.1-mini
+  base-url: https://api.openai.com/v1
+
+firebase:
+  storage:
+    bucket: fittracker-70a0d.firebasestorage.app
+
+

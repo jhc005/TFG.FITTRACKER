@@ -1,0 +1,25 @@
+package com.gymapp.modules.analisisNutricional.application.dto;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class AnalisisIaResultado {
+    private String nombrePlato;
+    private Float proteinas;
+    private Float carbohidratos;
+    private Float grasas;
+    private Integer calorias;
+    private List<String> ingredientes;
+    private Float confianza;
+    private String resumen;
+}

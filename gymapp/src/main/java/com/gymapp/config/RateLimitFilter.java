@@ -66,7 +66,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
 
         return ("POST".equals(method) && uri.equals("/api/vinculacion/vincularse")) ||
-               ("POST".equals(method) && uri.equals("/api/entrenadores"));
+               ("POST".equals(method) && uri.equals("/api/entrenadores")) ||
+               ("POST".equals(method) && uri.equals("/api/analisis-nutricional"));
     }
 
     private String obtenerIp(HttpServletRequest request) {
