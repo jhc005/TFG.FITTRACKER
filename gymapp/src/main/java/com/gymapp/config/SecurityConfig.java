@@ -65,7 +65,6 @@ public class SecurityConfig {
                         // Entrenadores pueden consultar el perfil de un usuario (cliente vinculado)
                         .requestMatchers(HttpMethod.GET, "/api/usuarios/{id}").hasAnyRole("USUARIO", "ENTRENADOR")
                         .requestMatchers("/api/usuarios/**").hasRole("USUARIO")
-                        .requestMatchers("/api/actividad-diaria/**").hasRole("USUARIO")
                         .requestMatchers("/api/registros/**").hasRole("USUARIO")
                         .requestMatchers("/api/mi-dieta/**").hasAnyRole("USUARIO", "ENTRENADOR")
                         .requestMatchers("/api/analisis-nutricional/**").hasRole("USUARIO")

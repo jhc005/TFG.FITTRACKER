@@ -1,6 +1,8 @@
 los documetnos por ahora se suben mediante url hay que cambiarlo a que se puedan
 subir desde el dispositivo propio.
 Lo que falta o tiene huecos importantes
+DROP TABLE IF EXISTS actividad_diaria;
+
 
 
 Supabase es PostgreSQL gestionado, así que el script que ya tienes es 100% compatible. Hay 4 detalles propios de Supabase que importan: tipo de conexión (pooler vs directa), SSL obligatorio, gestión de secretos, y un par de cosas de Hibernate dependiendo del pooler. Te lo doy paso a paso.

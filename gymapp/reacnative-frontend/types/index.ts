@@ -45,15 +45,6 @@ export interface UsuarioEntrenadorResponse {
   fechaVinculacion: string;
 }
 
-export interface ActividadDiariaResponse {
-  id: number;
-  usuarioId: string;
-  pasos: number | null;
-  kmRecorridos: number | null;
-  caloriasGastadas: number | null;
-  fecha: string;
-}
-
 export type DiaSemana = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo';
 export type TipoReceta = 'desayuno' | 'comida' | 'cena' | 'snack';
 export type ObjetivoReceta = 'volumen' | 'definicion' | 'ambos';

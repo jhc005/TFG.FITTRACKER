@@ -8,7 +8,6 @@ import type {
   EjercicioResponse,
   RutinaEjercicioResponse,
   RegistroEntrenamientoResponse,
-  ActividadDiariaResponse,
 } from '../types';
 
 export type Sexo = 'masculino' | 'femenino' | 'otro';
@@ -136,48 +135,6 @@ export async function crearRegistro(
 
 export async function eliminarRegistro(id: number, token: string): Promise<void> {
   await apiClient.delete(`/api/registros/${id}`, withAuth(token));
-}
-
-// ── Actividad diaria ──────────────────────────────────────────────────────────
-
-export async function getMiActividadDiaria(userId: string, token: string): Promise<ActividadDiariaResponse[]> {
-  const { data } = await apiClient.get<ActividadDiariaResponse[]>(
-    `/api/actividad-diaria/usuario/${userId}`,
-    withAuth(token)
-  );
-  return data;
-}
-
-export interface ActividadDiariaPayload {
-  usuarioId: string;
-  pasos?: number;
-  kmRecorridos?: number;
-  caloriasGastadas?: number;
-}
-
-export async function crearActividadDiaria(
-  payload: ActividadDiariaPayload,
-  token: string
-): Promise<ActividadDiariaResponse> {
-  const { data } = await apiClient.post<ActividadDiariaResponse>(
-    '/api/actividad-diaria',
-    payload,
-    withAuth(token)
-  );
-  return data;
-}
-
-export async function actualizarActividadDiaria(
-  id: number,
-  payload: ActividadDiariaPayload,
-  token: string
-): Promise<ActividadDiariaResponse> {
-  const { data } = await apiClient.put<ActividadDiariaResponse>(
-    `/api/actividad-diaria/${id}`,
-    payload,
-    withAuth(token)
-  );
-  return data;
 }
 
 // ── Actualización de perfil de usuario ────────────────────────────────────────

@@ -7,12 +7,9 @@ import {
   ScrollView,
   ActivityIndicator,
   RefreshControl,
-  Alert,
   Modal,
   TextInput,
-  Dimensions,
 } from 'react-native';
-import { BarChart } from 'react-native-gifted-charts';
 import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { signOut } from '../../api/authApi';
@@ -22,9 +19,6 @@ import {
   getMiDieta,
   getRecetasEntrenador,
   getRutinasEntrenador,
-  getMiActividadDiaria,
-  crearActividadDiaria,
-  actualizarActividadDiaria,
   actualizarUsuario,
   type ActividadDiaria,
   type Objetivo,
@@ -35,7 +29,6 @@ import type {
   RutinaResponse,
   MiDietaResponse,
   RecetaResponse,
-  ActividadDiariaResponse,
   DiaSemana,
   TipoReceta,
   SexoUsuario,
@@ -43,7 +36,7 @@ import type {
 } from '../../types';
 
 
-type Tab = 'perfil' | 'rutinas' | 'comidas' | 'actividad';
+type Tab = 'perfil' | 'rutinas' | 'comidas';
 
 const DIAS: { valor: DiaSemana; label: string; short: string }[] = [
   { valor: 'lunes', label: 'Lunes', short: 'L' },
@@ -89,33 +82,6 @@ function getDiaHoy(): DiaSemana {
   return map[new Date().getDay()];
 }
 
-function fechaHoy() {
-  return new Date().toISOString().split('T')[0];
-}
-
-// Handles both ISO string and Jackson array format [year, month, day, ...]
-function fechaMatchesDate(fecha: string | number[] | null | undefined, dateStr: string): boolean {
-  if (!fecha) return false;
-  if (Array.isArray(fecha)) {
-    const [year, month, day] = fecha as number[];
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${year}-${pad(month)}-${pad(day)}` === dateStr;
-  }
-  return String(fecha).startsWith(dateStr);
-}
-
-function fechaMatchesToday(fecha: string | number[] | null | undefined): boolean {
-  return fechaMatchesDate(fecha, fechaHoy());
-}
-
-function stepsToKm(steps: number) {
-  return +(steps * 0.00075).toFixed(2);
-}
-
-function stepsToCal(steps: number) {
-  return Math.round(steps * 0.04);
-}
-
 export default function UsuarioHome() {
   const router = useRouter();
   const { token, userId, clearAuth } = useAuthStore();
@@ -130,11 +96,8 @@ export default function UsuarioHome() {
   const [rutinas, setRutinas] = useState<RutinaResponse[]>([]);
   const [dieta, setDieta] = useState<MiDietaResponse[]>([]);
   const [recetas, setRecetas] = useState<RecetaResponse[]>([]);
-  const [actividades, setActividades] = useState<ActividadDiariaResponse[]>([]);
 
   const [diaSeleccionado, setDiaSeleccionado] = useState<DiaSemana>(getDiaHoy());
-  const [pasosInput, setPasosInput] = useState('');
-  const [guardandoPasos, setGuardandoPasos] = useState(false);
 
   // Modal editar perfil
   const [modalPerfil, setModalPerfil] = useState(false);
@@ -163,18 +126,14 @@ export default function UsuarioHome() {
 
       if (entId) {
         try {
-          const [ruts, dietaEntries, recs, acts] = await Promise.all([
+          const [ruts, dietaEntries, recs] = await Promise.all([
             getRutinasEntrenador(entId, token),
             getMiDieta(userId, token),
             getRecetasEntrenador(entId, token),
-            getMiActividadDiaria(userId, token),
           ]);
           setRutinas(ruts);
           setDieta(dietaEntries);
           setRecetas(recs);
-          setActividades(acts);
-          const actHoy = acts.find((a) => fechaMatchesToday(a.fecha));
-          if (actHoy?.pasos != null) setPasosInput(String(actHoy.pasos));
         } catch {
           // Trainer content failed but link state is already set correctly
         }
@@ -240,46 +199,8 @@ export default function UsuarioHome() {
     }
   };
 
-  const handleGuardarActividad = async () => {
-    if (!token || !userId) return;
-    const pasos = Math.max(0, parseInt(pasosInput) || 0);
-    setGuardandoPasos(true);
-    try {
-      const km = stepsToKm(pasos);
-      const cal = stepsToCal(pasos);
-      const actHoy = actividades.find((a) => fechaMatchesToday(a.fecha));
-      let updated: ActividadDiariaResponse;
-      if (actHoy) {
-        updated = await actualizarActividadDiaria(actHoy.id, { usuarioId: userId, pasos, kmRecorridos: km, caloriasGastadas: cal }, token);
-        setActividades((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-      } else {
-        updated = await crearActividadDiaria({ usuarioId: userId, pasos, kmRecorridos: km, caloriasGastadas: cal }, token);
-        setActividades((prev) => [...prev, updated]);
-      }
-      Alert.alert('Guardado', 'Actividad de hoy actualizada.');
-    } catch {
-      Alert.alert('Error', 'No se pudo guardar la actividad.');
-    } finally {
-      setGuardandoPasos(false);
-    }
-  };
-
   const recetaMap = new Map(recetas.map((r) => [r.id, r]));
   const comidasDelDia = dieta.filter((d) => d.diaSemana === diaSeleccionado);
-
-  const chart7Days = (() => {
-    const dayLetters = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      const dateStr = d.toISOString().split('T')[0];
-      const act = actividades.find((a) => fechaMatchesDate(a.fecha, dateStr));
-      return { label: dayLetters[d.getDay()], value: act?.pasos ?? 0 };
-    });
-  })();
-
-  const actHoy = actividades.find((a) => fechaMatchesToday(a.fecha));
-  const pasosActuales = parseInt(pasosInput) || 0;
 
   const iniciales = (nombre: string) =>
     nombre.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
@@ -327,7 +248,6 @@ export default function UsuarioHome() {
               ['perfil', 'person-outline', 'Perfil'],
               ['rutinas', 'barbell-outline', 'Rutinas'],
               ['comidas', 'nutrition-outline', 'Comidas'],
-              ['actividad', 'walk-outline', 'Actividad'],
             ] as [Tab, string, string][]
           ).map(([key, icon, label]) => (
             <TouchableOpacity
@@ -594,90 +514,6 @@ export default function UsuarioHome() {
           </View>
         )}
 
-        {/* ── ACTIVIDAD ──────────────────────────────────────────────────────── */}
-        {tab === 'actividad' && (
-          <ScrollView
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />
-            }
-            contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-          >
-            {/* Tarjeta de hoy */}
-            <View className="mb-4 rounded-2xl bg-white p-5 shadow-sm">
-              <Text className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">
-                Actividad de hoy
-              </Text>
-              <View className="mb-4 flex-row items-end gap-3">
-                <View className="flex-1">
-                  <Text className="mb-1 text-xs text-gray-400">Pasos realizados</Text>
-                  <TextInput
-                    value={pasosInput}
-                    onChangeText={setPasosInput}
-                    placeholder="0"
-                    placeholderTextColor="#9CA3AF"
-                    keyboardType="number-pad"
-                    className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-2xl font-bold text-gray-900"
-                  />
-                </View>
-                <TouchableOpacity
-                  onPress={handleGuardarActividad}
-                  disabled={guardandoPasos}
-                  className={`rounded-xl px-5 py-3.5 ${guardandoPasos ? 'bg-indigo-300' : 'bg-indigo-600'}`}
-                >
-                  {guardandoPasos ? (
-                    <ActivityIndicator color="white" size="small" />
-                  ) : (
-                    <Text className="font-semibold text-white">Guardar</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-
-              <View className="flex-row gap-3">
-                <View className="flex-1 items-center rounded-xl bg-gray-50 py-3">
-                  <Ionicons name="map-outline" size={22} color="#4F46E5" />
-                  <Text className="mt-1 text-lg font-bold text-gray-900">
-                    {actHoy?.kmRecorridos ?? stepsToKm(pasosActuales)}
-                  </Text>
-                  <Text className="text-xs text-gray-400">Kilómetros</Text>
-                </View>
-                <View className="flex-1 items-center rounded-xl bg-gray-50 py-3">
-                  <Ionicons name="flame-outline" size={22} color="#EF4444" />
-                  <Text className="mt-1 text-lg font-bold text-gray-900">
-                    {actHoy?.caloriasGastadas ?? stepsToCal(pasosActuales)}
-                  </Text>
-                  <Text className="text-xs text-gray-400">Calorías</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Gráfica 7 días */}
-            <View className="rounded-2xl bg-white p-5 shadow-sm">
-              <Text className="mb-1 text-xs font-bold uppercase tracking-wider text-gray-400">
-                Últimos 7 días
-              </Text>
-              <Text className="mb-4 text-xs text-gray-400">Pasos por día</Text>
-              <BarChart
-                data={chart7Days.map((d) => ({
-                  value: d.value,
-                  label: d.label,
-                  frontColor: d.value > 0 ? '#4F46E5' : '#E5E7EB',
-                  labelTextStyle: { color: '#9CA3AF', fontSize: 11 },
-                }))}
-                barWidth={28}
-                spacing={14}
-                barBorderRadius={6}
-                yAxisThickness={0}
-                xAxisThickness={1}
-                xAxisColor="#E5E7EB"
-                noOfSections={3}
-                isAnimated
-                hideRules
-                hideYAxisText
-                width={Dimensions.get('window').width - 82}
-              />
-            </View>
-          </ScrollView>
-        )}
       </View>
 
       {/* ── Modal Editar Perfil ──────────────────────────────────────────────── */}
