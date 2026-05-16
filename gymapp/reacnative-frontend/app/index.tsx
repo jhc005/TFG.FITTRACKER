@@ -62,9 +62,9 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-neutral-900"
     >
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScrollView
@@ -77,12 +77,12 @@ export default function LoginScreen() {
             <View className="mb-4 h-20 w-20 items-center justify-center rounded-2xl bg-indigo-600 shadow-lg">
               <Ionicons name="fitness" size={44} color="white" />
             </View>
-            <Text className="text-3xl font-bold text-gray-900">FitTracker</Text>
-            <Text className="mt-1 text-sm text-gray-500">Tu plataforma de fitness</Text>
+            <Text className="text-3xl font-bold text-white">FitTracker</Text>
+            <Text className="mt-1 text-sm text-neutral-400">Tu plataforma de fitness</Text>
           </View>
 
           {/* Selector de modo */}
-          <View className="mb-6 flex-row rounded-xl bg-gray-100 p-1">
+          <View className="mb-6 flex-row rounded-xl bg-neutral-800 p-1">
             {(['entrenador', 'usuario'] as Modo[]).map((m) => (
               <TouchableOpacity
                 key={m}
@@ -98,7 +98,7 @@ export default function LoginScreen() {
                 />
                 <Text
                   className={`mt-1 text-xs font-semibold ${
-                    modo === m ? 'text-white' : 'text-gray-500'
+                    modo === m ? 'text-white' : 'text-neutral-400'
                   }`}
                 >
                   {m === 'entrenador' ? 'Entrenador' : 'Usuario'}
@@ -109,11 +109,11 @@ export default function LoginScreen() {
 
           {/* Email */}
           <View className="mb-4">
-            <Text className="mb-2 text-sm font-medium text-gray-700">Correo electrónico</Text>
-            <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-              <Ionicons name="mail-outline" size={20} color="#6B7280" />
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Correo electrónico</Text>
+            <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-3">
+              <Ionicons name="mail-outline" size={20} color="#9CA3AF" />
               <TextInput
-                className="ml-3 flex-1 text-base text-gray-900"
+                className="ml-3 flex-1 text-base text-white"
                 placeholder="tu@email.com"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="email-address"
@@ -127,11 +127,11 @@ export default function LoginScreen() {
 
           {/* Contraseña */}
           <View className="mb-6">
-            <Text className="mb-2 text-sm font-medium text-gray-700">Contraseña</Text>
-            <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-              <Ionicons name="lock-closed-outline" size={20} color="#6B7280" />
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Contraseña</Text>
+            <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-3">
+              <Ionicons name="lock-closed-outline" size={20} color="#9CA3AF" />
               <TextInput
-                className="ml-3 flex-1 text-base text-gray-900"
+                className="ml-3 flex-1 text-base text-white"
                 placeholder="••••••••"
                 placeholderTextColor="#9CA3AF"
                 secureTextEntry={!showPassword}
@@ -143,7 +143,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                   size={20}
-                  color="#6B7280"
+                  color="#9CA3AF"
                 />
               </TouchableOpacity>
             </View>
@@ -182,7 +182,7 @@ export default function LoginScreen() {
 
           {/* Link a registro */}
           <View className="mt-5 items-center">
-            <Text className="text-sm text-gray-500">¿No tienes cuenta?</Text>
+            <Text className="text-sm text-neutral-400">¿No tienes cuenta?</Text>
             <TouchableOpacity
               onPress={() =>
                 router.push(

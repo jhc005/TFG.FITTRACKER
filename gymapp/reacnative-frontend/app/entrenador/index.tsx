@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   FlatList,
   SectionList,
@@ -33,6 +34,9 @@ import {
   type EjercicioPayload,
   type RecetaPayload,
 } from '../../api/clienteApi';
+import { subirImagen, type ImagenLocal } from '../../api/imagenApi';
+import { SelectorFoto } from '../../components/SelectorFoto';
+import { Avatar } from '../../components/Avatar';
 import { useAuthStore } from '../../store/store';
 import type {
   EntrenadorResponse,
@@ -77,6 +81,7 @@ export default function EntrenadorHome() {
   const [modalPerfil, setModalPerfil] = useState(false);
   const [perfilNombre, setPerfilNombre] = useState('');
   const [perfilFotoUrl, setPerfilFotoUrl] = useState('');
+  const [perfilFotoLocal, setPerfilFotoLocal] = useState<ImagenLocal | null>(null);
   const [guardandoPerfil, setGuardandoPerfil] = useState(false);
   const [errorPerfil, setErrorPerfil] = useState<string | null>(null);
 
@@ -109,6 +114,7 @@ export default function EntrenadorHome() {
   const [recCalorias, setRecCalorias] = useState('');
   const [recInstrucciones, setRecInstrucciones] = useState('');
   const [recFotoUrl, setRecFotoUrl] = useState('');
+  const [recFotoLocal, setRecFotoLocal] = useState<ImagenLocal | null>(null);
   const [guardandoRec, setGuardandoRec] = useState(false);
   const [errorRec, setErrorRec] = useState<string | null>(null);
 
@@ -157,14 +163,13 @@ export default function EntrenadorHome() {
     Alert.alert('Copiado', 'El código se ha copiado al portapapeles.');
   };
 
-  const iniciales = (nombre: string) =>
-    nombre.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
   // ── Handlers perfil ──────────────────────────────────────────────────────────
 
   const abrirModalPerfil = () => {
     setPerfilNombre(entrenador?.nombre ?? '');
     setPerfilFotoUrl(entrenador?.fotoUrl ?? '');
+    setPerfilFotoLocal(null);
     setErrorPerfil(null);
     setModalPerfil(true);
   };
@@ -175,9 +180,13 @@ export default function EntrenadorHome() {
     setGuardandoPerfil(true);
     setErrorPerfil(null);
     try {
+      let fotoFinal: string | null = perfilFotoUrl.trim() || null;
+      if (perfilFotoLocal) {
+        fotoFinal = await subirImagen(perfilFotoLocal, token);
+      }
       const actualizado = await actualizarEntrenador(
         userId,
-        { nombre: perfilNombre.trim(), fotoUrl: perfilFotoUrl.trim() || null },
+        { nombre: perfilNombre.trim(), fotoUrl: fotoFinal },
         token
       );
       setEntrenador(actualizado);
@@ -306,6 +315,7 @@ export default function EntrenadorHome() {
     setRecCalorias(rec?.calorias_totales != null ? String(rec.calorias_totales) : '');
     setRecInstrucciones(rec?.instrucciones ?? '');
     setRecFotoUrl(rec?.fotoUrl ?? '');
+    setRecFotoLocal(null);
     setErrorRec(null);
     setModalRec(true);
   };
@@ -329,6 +339,9 @@ export default function EntrenadorHome() {
       fotoUrl: recFotoUrl.trim() || undefined,
     };
     try {
+      if (recFotoLocal) {
+        payload.fotoUrl = await subirImagen(recFotoLocal, token);
+      }
       if (recEditando) {
         const actualizada = await actualizarReceta(recEditando.id, payload, token);
         setRecetas((prev: RecetaResponse[]) => prev.map((r) => r.id === actualizada.id ? actualizada : r));
@@ -368,8 +381,8 @@ export default function EntrenadorHome() {
     return (
       <>
         <Stack.Screen options={headerOptions(handleLogout)} />
-        <View className="flex-1 items-center justify-center bg-gray-50">
-          <ActivityIndicator size="large" color="#4F46E5" />
+        <View className="flex-1 items-center justify-center bg-black">
+          <ActivityIndicator size="large" color="#DC2626" />
         </View>
       </>
     );
@@ -379,9 +392,9 @@ export default function EntrenadorHome() {
     return (
       <>
         <Stack.Screen options={headerOptions(handleLogout)} />
-        <View className="flex-1 items-center justify-center bg-gray-50 px-8">
+        <View className="flex-1 items-center justify-center bg-black px-8">
           <Ionicons name="cloud-offline-outline" size={48} color="#9CA3AF" />
-          <Text className="mt-4 text-center text-gray-500">{error}</Text>
+          <Text className="mt-4 text-center text-neutral-400">{error}</Text>
           <TouchableOpacity
             onPress={() => { setLoading(true); cargarDatos().finally(() => setLoading(false)); }}
             className="mt-6 rounded-xl bg-indigo-600 px-6 py-3"
@@ -397,21 +410,17 @@ export default function EntrenadorHome() {
     <>
       <Stack.Screen options={headerOptions(handleLogout)} />
 
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-black">
         {/* Perfil + código (fijo en la parte superior) */}
-        <View className="bg-white px-4 pt-5 pb-3 shadow-sm">
+        <View className="bg-neutral-900 px-4 pt-5 pb-3 shadow-sm">
           <View className="mb-4 flex-row items-center">
-            <View className="h-14 w-14 items-center justify-center rounded-full bg-indigo-100">
-              <Text className="text-lg font-bold text-indigo-600">
-                {entrenador ? iniciales(entrenador.nombre) : '?'}
-              </Text>
-            </View>
+            <Avatar fotoUrl={entrenador?.fotoUrl} nombre={entrenador?.nombre} size={56} />
             <View className="ml-3 flex-1">
               <Text className="text-xs font-medium uppercase tracking-wide text-gray-400">Entrenador</Text>
               <View className="flex-row items-center gap-2">
-                <Text className="text-lg font-bold text-gray-900">{entrenador?.nombre ?? '—'}</Text>
+                <Text className="text-lg font-bold text-white">{entrenador?.nombre ?? '—'}</Text>
                 <TouchableOpacity onPress={abrirModalPerfil}>
-                  <Ionicons name="pencil-outline" size={16} color="#4F46E5" />
+                  <Ionicons name="pencil-outline" size={16} color="#DC2626" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -447,7 +456,7 @@ export default function EntrenadorHome() {
                   tab === key ? 'border-indigo-600' : 'border-transparent'
                 }`}
               >
-                <Ionicons name={icon as any} size={16} color={tab === key ? '#4F46E5' : '#9CA3AF'} />
+                <Ionicons name={icon as any} size={16} color={tab === key ? '#DC2626' : '#9CA3AF'} />
                 <Text
                   className={`mt-0.5 text-center text-xs font-semibold ${
                     tab === key ? 'text-indigo-600' : 'text-gray-400'
@@ -466,7 +475,7 @@ export default function EntrenadorHome() {
           <FlatList
             data={clientes}
             keyExtractor={(item) => item.id}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />}
             contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
             ListEmptyComponent={
               <View className="items-center py-16">
@@ -489,7 +498,7 @@ export default function EntrenadorHome() {
           <FlatList
             data={ejercicios}
             keyExtractor={(e) => String(e.id)}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />}
             contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
             ListHeaderComponent={
               <TouchableOpacity
@@ -509,13 +518,13 @@ export default function EntrenadorHome() {
               </View>
             }
             renderItem={({ item: ej }) => (
-              <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm">
+              <View className="mb-3 rounded-2xl bg-neutral-900 p-4 shadow-sm">
                 <View className="flex-row items-start">
                   <View className="mr-3 h-10 w-10 items-center justify-center rounded-xl bg-indigo-100">
-                    <Ionicons name="fitness-outline" size={20} color="#4F46E5" />
+                    <Ionicons name="fitness-outline" size={20} color="#DC2626" />
                   </View>
                   <View className="flex-1">
-                    <Text className="font-semibold text-gray-900">{ej.nombre}</Text>
+                    <Text className="font-semibold text-white">{ej.nombre}</Text>
                     {ej.descripcion ? (
                       <Text className="mt-0.5 text-xs text-gray-400" numberOfLines={2}>{ej.descripcion}</Text>
                     ) : null}
@@ -525,7 +534,7 @@ export default function EntrenadorHome() {
                   </View>
                   <View className="ml-2 flex-row gap-2">
                     <TouchableOpacity onPress={() => abrirModalEjercicio(ej)} className="p-1">
-                      <Ionicons name="pencil-outline" size={18} color="#4F46E5" />
+                      <Ionicons name="pencil-outline" size={18} color="#DC2626" />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => handleEliminarEjercicio(ej)} className="p-1">
                       <Ionicons name="trash-outline" size={18} color="#EF4444" />
@@ -541,7 +550,7 @@ export default function EntrenadorHome() {
           <FlatList
             data={rutinas}
             keyExtractor={(r) => String(r.id)}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />}
             contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
             ListHeaderComponent={
               <TouchableOpacity
@@ -563,18 +572,18 @@ export default function EntrenadorHome() {
             renderItem={({ item: rut }: { item: RutinaResponse }) => (
               <TouchableOpacity
                 onPress={() => router.push(`/entrenador/cliente/rutina/${rut.id}` as any)}
-                className="mb-3 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
+                className="mb-3 flex-row items-center rounded-2xl bg-neutral-900 p-4 shadow-sm"
               >
                 <View className="h-10 w-10 items-center justify-center rounded-xl bg-indigo-100">
                   <Text className="font-bold text-indigo-600">{rut.nivel}</Text>
                 </View>
                 <View className="ml-3 flex-1">
-                  <Text className="font-semibold text-gray-900">{rut.nombre}</Text>
+                  <Text className="font-semibold text-white">{rut.nombre}</Text>
                   <Text className="mt-0.5 text-xs text-gray-400">Nivel {rut.nivel}</Text>
                 </View>
                 <View className="flex-row items-center gap-2">
                   <TouchableOpacity onPress={() => abrirModalRutina(rut)} className="p-1">
-                    <Ionicons name="pencil-outline" size={18} color="#4F46E5" />
+                    <Ionicons name="pencil-outline" size={18} color="#DC2626" />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => handleEliminarRutina(rut)} className="p-1">
                     <Ionicons name="trash-outline" size={18} color="#EF4444" />
@@ -596,7 +605,7 @@ export default function EntrenadorHome() {
               }))
               .filter((s) => s.data.length > 0)}
             keyExtractor={(r) => String(r.id)}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />}
             contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
             ListHeaderComponent={
               <TouchableOpacity
@@ -617,41 +626,49 @@ export default function EntrenadorHome() {
             }
             renderSectionHeader={({ section }: { section: { title: string } }) => (
               <View className="mb-3 mt-2 flex-row items-center gap-2">
-                <View className="h-px flex-1 bg-gray-200" />
+                <View className="h-px flex-1 bg-neutral-700" />
                 <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
                   {section.title}
                 </Text>
-                <View className="h-px flex-1 bg-gray-200" />
+                <View className="h-px flex-1 bg-neutral-700" />
               </View>
             )}
             renderItem={({ item: rec }: { item: RecetaResponse }) => (
-              <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm">
+              <View className="mb-3 rounded-2xl bg-neutral-900 p-4 shadow-sm">
                 <View className="flex-row items-start">
-                  <View className="mr-3 h-10 w-10 items-center justify-center rounded-xl bg-green-100">
-                    <Ionicons name="nutrition-outline" size={20} color="#16A34A" />
-                  </View>
+                  {rec.fotoUrl ? (
+                    <Image
+                      source={{ uri: rec.fotoUrl }}
+                      className="mr-3 h-10 w-10 rounded-xl"
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <View className="mr-3 h-10 w-10 items-center justify-center rounded-xl bg-green-100">
+                      <Ionicons name="nutrition-outline" size={20} color="#16A34A" />
+                    </View>
+                  )}
                   <View className="flex-1">
-                    <Text className="font-semibold text-gray-900">{rec.nombre}</Text>
+                    <Text className="font-semibold text-white">{rec.nombre}</Text>
                     <Text className="mt-0.5 text-xs text-gray-400 capitalize">
                       {rec.objetivoApto}{rec.calorias_totales ? ` · ${rec.calorias_totales} kcal` : ''}
                     </Text>
                     {(rec.proteinas || rec.carbohidratos || rec.grasas) ? (
                       <View className="mt-1.5 flex-row gap-2">
                         {rec.proteinas != null && (
-                          <Text className="text-xs text-gray-500">P: {rec.proteinas}g</Text>
+                          <Text className="text-xs text-neutral-400">P: {rec.proteinas}g</Text>
                         )}
                         {rec.carbohidratos != null && (
-                          <Text className="text-xs text-gray-500">C: {rec.carbohidratos}g</Text>
+                          <Text className="text-xs text-neutral-400">C: {rec.carbohidratos}g</Text>
                         )}
                         {rec.grasas != null && (
-                          <Text className="text-xs text-gray-500">G: {rec.grasas}g</Text>
+                          <Text className="text-xs text-neutral-400">G: {rec.grasas}g</Text>
                         )}
                       </View>
                     ) : null}
                   </View>
                   <View className="ml-2 flex-row gap-2">
                     <TouchableOpacity onPress={() => abrirModalReceta(rec)} className="p-1">
-                      <Ionicons name="pencil-outline" size={18} color="#4F46E5" />
+                      <Ionicons name="pencil-outline" size={18} color="#DC2626" />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => handleEliminarReceta(rec)} className="p-1">
                       <Ionicons name="trash-outline" size={18} color="#EF4444" />
@@ -667,34 +684,34 @@ export default function EntrenadorHome() {
       {/* ── Modal Perfil ────────────────────────────────────────────────────── */}
       <Modal visible={modalPerfil} animationType="slide" transparent onRequestClose={() => setModalPerfil(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
             <View className="mb-5 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-gray-900">Editar perfil</Text>
+              <Text className="text-lg font-bold text-white">Editar perfil</Text>
               <TouchableOpacity onPress={() => setModalPerfil(false)}>
-                <Ionicons name="close" size={24} color="#6B7280" />
+                <Ionicons name="close" size={24} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nombre *</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Nombre *</Text>
             <TextInput
               value={perfilNombre}
               onChangeText={(t) => { setPerfilNombre(t); setErrorPerfil(null); }}
               placeholder="Tu nombre"
               placeholderTextColor="#9CA3AF"
               autoCapitalize="words"
-              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+              className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
             />
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">URL de foto (opcional)</Text>
-            <TextInput
-              value={perfilFotoUrl}
-              onChangeText={setPerfilFotoUrl}
-              placeholder="https://..."
-              placeholderTextColor="#9CA3AF"
-              autoCapitalize="none"
-              keyboardType="url"
-              className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
-            />
+            <View className="mb-5">
+              <SelectorFoto
+                label="Foto de perfil (opcional)"
+                circular
+                fotoUrl={perfilFotoUrl}
+                fotoLocal={perfilFotoLocal}
+                onSeleccionar={setPerfilFotoLocal}
+                onQuitar={() => { setPerfilFotoLocal(null); setPerfilFotoUrl(''); }}
+              />
+            </View>
 
             {errorPerfil && (
               <View className="mb-4 flex-row items-center rounded-xl bg-red-50 px-4 py-3">
@@ -704,8 +721,8 @@ export default function EntrenadorHome() {
             )}
 
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalPerfil(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              <TouchableOpacity onPress={() => setModalPerfil(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleGuardarPerfil}
@@ -725,34 +742,34 @@ export default function EntrenadorHome() {
       {/* ── Modal Rutina ────────────────────────────────────────────────────── */}
       <Modal visible={modalRut} animationType="slide" transparent onRequestClose={() => setModalRut(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
             <View className="mb-5 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-gray-900">
+              <Text className="text-lg font-bold text-white">
                 {rutEditando ? 'Editar rutina' : 'Nueva rutina'}
               </Text>
               <TouchableOpacity onPress={() => setModalRut(false)}>
-                <Ionicons name="close" size={24} color="#6B7280" />
+                <Ionicons name="close" size={24} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nombre *</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Nombre *</Text>
             <TextInput
               value={rutNombre}
               onChangeText={(t) => { setRutNombre(t); setErrorRut(null); }}
               placeholder="Ej. Rutina de fuerza"
               placeholderTextColor="#9CA3AF"
-              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+              className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
             />
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nivel (1–5)</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Nivel (1–5)</Text>
             <View className="mb-6 flex-row gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <TouchableOpacity
                   key={n}
                   onPress={() => setRutNivel(String(n))}
-                  className={`flex-1 items-center rounded-xl py-3 ${rutNivel === String(n) ? 'bg-indigo-600' : 'bg-gray-100'}`}
+                  className={`flex-1 items-center rounded-xl py-3 ${rutNivel === String(n) ? 'bg-indigo-600' : 'bg-neutral-800'}`}
                 >
-                  <Text className={`font-bold ${rutNivel === String(n) ? 'text-white' : 'text-gray-600'}`}>{n}</Text>
+                  <Text className={`font-bold ${rutNivel === String(n) ? 'text-white' : 'text-neutral-300'}`}>{n}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -765,8 +782,8 @@ export default function EntrenadorHome() {
             )}
 
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalRut(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              <TouchableOpacity onPress={() => setModalRut(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleGuardarRutina}
@@ -786,26 +803,26 @@ export default function EntrenadorHome() {
       {/* ── Modal Ejercicio ─────────────────────────────────────────────────── */}
       <Modal visible={modalEj} animationType="slide" transparent onRequestClose={() => setModalEj(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
             <View className="mb-5 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-gray-900">
+              <Text className="text-lg font-bold text-white">
                 {ejEditando ? 'Editar ejercicio' : 'Nuevo ejercicio'}
               </Text>
               <TouchableOpacity onPress={() => setModalEj(false)}>
-                <Ionicons name="close" size={24} color="#6B7280" />
+                <Ionicons name="close" size={24} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nombre *</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Nombre *</Text>
             <TextInput
               value={ejNombre}
               onChangeText={(t) => { setEjNombre(t); setErrorEj(null); }}
               placeholder="Ej. Press banca"
               placeholderTextColor="#9CA3AF"
-              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+              className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
             />
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Descripción (opcional)</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Descripción (opcional)</Text>
             <TextInput
               value={ejDescripcion}
               onChangeText={setEjDescripcion}
@@ -813,11 +830,11 @@ export default function EntrenadorHome() {
               placeholderTextColor="#9CA3AF"
               multiline
               numberOfLines={3}
-              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+              className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
               style={{ textAlignVertical: 'top' }}
             />
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">URL de vídeo (opcional)</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">URL de vídeo (opcional)</Text>
             <TextInput
               value={ejVideoUrl}
               onChangeText={setEjVideoUrl}
@@ -825,7 +842,7 @@ export default function EntrenadorHome() {
               placeholderTextColor="#9CA3AF"
               autoCapitalize="none"
               keyboardType="url"
-              className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+              className="mb-5 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
             />
 
             {errorEj && (
@@ -836,8 +853,8 @@ export default function EntrenadorHome() {
             )}
 
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalEj(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              <TouchableOpacity onPress={() => setModalEj(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleGuardarEjercicio}
@@ -857,39 +874,39 @@ export default function EntrenadorHome() {
       {/* ── Modal Receta ────────────────────────────────────────────────────── */}
       <Modal visible={modalRec} animationType="slide" transparent onRequestClose={() => setModalRec(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white" style={{ maxHeight: '90%' }}>
+          <View className="rounded-t-3xl bg-neutral-900" style={{ maxHeight: '90%' }}>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
               <View className="mb-5 flex-row items-center justify-between">
-                <Text className="text-lg font-bold text-gray-900">
+                <Text className="text-lg font-bold text-white">
                   {recEditando ? 'Editar receta' : 'Nueva receta'}
                 </Text>
                 <TouchableOpacity onPress={() => setModalRec(false)}>
-                  <Ionicons name="close" size={24} color="#6B7280" />
+                  <Ionicons name="close" size={24} color="#9CA3AF" />
                 </TouchableOpacity>
               </View>
 
               {/* Nombre */}
-              <Text className="mb-2 text-sm font-medium text-gray-700">Nombre *</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Nombre *</Text>
               <TextInput
                 value={recNombre}
                 onChangeText={(t) => { setRecNombre(t); setErrorRec(null); }}
                 placeholder="Ej. Tortilla de avena"
                 placeholderTextColor="#9CA3AF"
-                className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+                className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
               />
 
               {/* Tipo */}
-              <Text className="mb-2 text-sm font-medium text-gray-700">Tipo *</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Tipo *</Text>
               <View className="mb-4 flex-row gap-2">
                 {TIPOS_RECETA.map((t) => (
                   <TouchableOpacity
                     key={t.valor}
                     onPress={() => { setRecTipo(t.valor); setErrorRec(null); }}
                     className={`flex-1 items-center rounded-xl border py-2.5 ${
-                      recTipo === t.valor ? 'border-indigo-600 bg-indigo-600' : 'border-gray-200 bg-gray-50'
+                      recTipo === t.valor ? 'border-indigo-600 bg-indigo-600' : 'border-neutral-700 bg-black'
                     }`}
                   >
-                    <Text className={`text-xs font-semibold ${recTipo === t.valor ? 'text-white' : 'text-gray-600'}`}>
+                    <Text className={`text-xs font-semibold ${recTipo === t.valor ? 'text-white' : 'text-neutral-300'}`}>
                       {t.etiqueta}
                     </Text>
                   </TouchableOpacity>
@@ -897,17 +914,17 @@ export default function EntrenadorHome() {
               </View>
 
               {/* Objetivo */}
-              <Text className="mb-2 text-sm font-medium text-gray-700">Objetivo *</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Objetivo *</Text>
               <View className="mb-4 flex-row gap-2">
                 {OBJETIVOS_RECETA.map((o) => (
                   <TouchableOpacity
                     key={o.valor}
                     onPress={() => { setRecObjetivo(o.valor); setErrorRec(null); }}
                     className={`flex-1 items-center rounded-xl border py-2.5 ${
-                      recObjetivo === o.valor ? 'border-indigo-600 bg-indigo-600' : 'border-gray-200 bg-gray-50'
+                      recObjetivo === o.valor ? 'border-indigo-600 bg-indigo-600' : 'border-neutral-700 bg-black'
                     }`}
                   >
-                    <Text className={`text-xs font-semibold ${recObjetivo === o.valor ? 'text-white' : 'text-gray-600'}`}>
+                    <Text className={`text-xs font-semibold ${recObjetivo === o.valor ? 'text-white' : 'text-neutral-300'}`}>
                       {o.etiqueta}
                     </Text>
                   </TouchableOpacity>
@@ -915,7 +932,7 @@ export default function EntrenadorHome() {
               </View>
 
               {/* Macros */}
-              <Text className="mb-2 text-sm font-medium text-gray-700">Macronutrientes (g) — opcional</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Macronutrientes (g) — opcional</Text>
               <View className="mb-4 flex-row gap-2">
                 {([
                   [recProteinas, setRecProteinas, 'Prot.'],
@@ -931,14 +948,14 @@ export default function EntrenadorHome() {
                       placeholder="0"
                       placeholderTextColor="#9CA3AF"
                       keyboardType="numeric"
-                      className="rounded-xl border border-gray-200 bg-gray-50 px-2 py-3 text-center text-gray-900"
+                      className="rounded-xl border border-neutral-700 bg-black px-2 py-3 text-center text-white"
                     />
                   </View>
                 ))}
               </View>
 
               {/* Instrucciones */}
-              <Text className="mb-2 text-sm font-medium text-gray-700">Instrucciones (opcional)</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Instrucciones (opcional)</Text>
               <TextInput
                 value={recInstrucciones}
                 onChangeText={setRecInstrucciones}
@@ -946,21 +963,20 @@ export default function EntrenadorHome() {
                 placeholderTextColor="#9CA3AF"
                 multiline
                 numberOfLines={4}
-                className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+                className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
                 style={{ textAlignVertical: 'top' }}
               />
 
-              {/* Foto URL */}
-              <Text className="mb-2 text-sm font-medium text-gray-700">URL de foto (opcional)</Text>
-              <TextInput
-                value={recFotoUrl}
-                onChangeText={setRecFotoUrl}
-                placeholder="https://..."
-                placeholderTextColor="#9CA3AF"
-                autoCapitalize="none"
-                keyboardType="url"
-                className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
-              />
+              {/* Foto de la receta */}
+              <View className="mb-5">
+                <SelectorFoto
+                  label="Foto de la receta (opcional)"
+                  fotoUrl={recFotoUrl}
+                  fotoLocal={recFotoLocal}
+                  onSeleccionar={setRecFotoLocal}
+                  onQuitar={() => { setRecFotoLocal(null); setRecFotoUrl(''); }}
+                />
+              </View>
 
               {errorRec && (
                 <View className="mb-4 flex-row items-center rounded-xl bg-red-50 px-4 py-3">
@@ -970,8 +986,8 @@ export default function EntrenadorHome() {
               )}
 
               <View className="flex-row gap-3">
-                <TouchableOpacity onPress={() => setModalRec(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                  <Text className="font-semibold text-gray-600">Cancelar</Text>
+                <TouchableOpacity onPress={() => setModalRec(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                  <Text className="font-semibold text-neutral-300">Cancelar</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={handleGuardarReceta}
@@ -1001,9 +1017,6 @@ function ClienteCard({
   readonly cliente: UsuarioResponse;
   readonly onPress: () => void;
 }) {
-  const iniciales = (cliente.nombre ?? '')
-    .split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
-
   const fecha = cliente.fechaRegistro
     ? new Date(cliente.fechaRegistro).toLocaleDateString('es-ES', {
         day: '2-digit', month: 'short', year: 'numeric',
@@ -1013,13 +1026,11 @@ function ClienteCard({
   return (
     <TouchableOpacity
       onPress={onPress}
-      className="mb-3 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
+      className="mb-3 flex-row items-center rounded-2xl bg-neutral-900 p-4 shadow-sm"
     >
-      <View className="h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-        <Text className="text-sm font-bold text-gray-600">{iniciales}</Text>
-      </View>
+      <Avatar fotoUrl={cliente.fotoUrl} nombre={cliente.nombre} size={48} />
       <View className="ml-3 flex-1">
-        <Text className="font-semibold text-gray-900">{cliente.nombre}</Text>
+        <Text className="font-semibold text-white">{cliente.nombre}</Text>
         <Text className="mt-0.5 text-xs text-gray-400">Registrado el {fecha}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
@@ -1030,7 +1041,7 @@ function ClienteCard({
 function headerOptions(onLogout: () => void) {
   return {
     title: 'Panel Entrenador',
-    headerStyle: { backgroundColor: '#4F46E5' },
+    headerStyle: { backgroundColor: '#DC2626' },
     headerTintColor: '#fff',
     headerTitleStyle: { fontWeight: 'bold' as const },
     headerRight: () => (

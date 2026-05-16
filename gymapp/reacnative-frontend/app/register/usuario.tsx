@@ -14,6 +14,8 @@ import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { signUp } from '@/api/authApi';
 import { registrarUsuario, type Sexo, type ActividadDiaria, type Objetivo } from '@/api/usuarioApi';
+import { subirImagen, type ImagenLocal } from '@/api/imagenApi';
+import { SelectorFoto } from '@/components/SelectorFoto';
 import { useAuthStore } from '@/store/store';
 
 type Paso = 1 | 2;
@@ -43,6 +45,7 @@ export default function RegisterUsuarioScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fotoUrl, setFotoUrl] = useState('');
+  const [fotoLocal, setFotoLocal] = useState<ImagenLocal | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -98,10 +101,18 @@ export default function RegisterUsuarioScreen() {
     setLoading(true);
     try {
       const { user, token } = await signUp(email.trim(), password);
+      let fotoFinal = fotoUrl.trim() || undefined;
+      if (fotoLocal) {
+        try {
+          fotoFinal = await subirImagen(fotoLocal, token);
+        } catch {
+          fotoFinal = undefined; // si la subida falla, se registra sin foto
+        }
+      }
       await registrarUsuario(token, {
         id: user.uid,
         nombre: nombre.trim(),
-        fotoUrl: fotoUrl.trim() || undefined,
+        fotoUrl: fotoFinal,
         edad: Number(edad),
         peso: Number(peso),
         altura: Number(altura),
@@ -124,9 +135,9 @@ export default function RegisterUsuarioScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-neutral-900"
     >
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <Stack.Screen options={{ title: 'Registro de usuario', headerBackTitle: 'Volver' }} />
 
       <ScrollView
@@ -139,14 +150,14 @@ export default function RegisterUsuarioScreen() {
             <View className="mb-4 h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600">
               <Ionicons name="person" size={34} color="white" />
             </View>
-            <Text className="text-2xl font-bold text-gray-900">Crea tu cuenta</Text>
-            <Text className="mt-1 text-sm text-gray-500">Registro de usuario</Text>
+            <Text className="text-2xl font-bold text-white">Crea tu cuenta</Text>
+            <Text className="mt-1 text-sm text-neutral-400">Registro de usuario</Text>
           </View>
 
           {/* Indicador de pasos */}
           <View className="mb-8 flex-row items-center justify-center gap-2">
             <View className="h-2 w-20 rounded-full bg-indigo-600" />
-            <View className={`h-2 w-20 rounded-full ${paso === 2 ? 'bg-indigo-600' : 'bg-gray-200'}`} />
+            <View className={`h-2 w-20 rounded-full ${paso === 2 ? 'bg-indigo-600' : 'bg-neutral-700'}`} />
           </View>
 
           {paso === 1 ? (
@@ -157,7 +168,7 @@ export default function RegisterUsuarioScreen() {
 
               <Campo label="Nombre completo *" icon="person-outline">
                 <TextInput
-                  className="ml-3 flex-1 text-base text-gray-900"
+                  className="ml-3 flex-1 text-base text-white"
                   placeholder="Tu nombre"
                   placeholderTextColor="#9CA3AF"
                   value={nombre}
@@ -168,7 +179,7 @@ export default function RegisterUsuarioScreen() {
 
               <Campo label="Correo electrónico *" icon="mail-outline">
                 <TextInput
-                  className="ml-3 flex-1 text-base text-gray-900"
+                  className="ml-3 flex-1 text-base text-white"
                   placeholder="tu@email.com"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="email-address"
@@ -181,7 +192,7 @@ export default function RegisterUsuarioScreen() {
 
               <Campo label="Contraseña *" icon="lock-closed-outline">
                 <TextInput
-                  className="ml-3 flex-1 text-base text-gray-900"
+                  className="ml-3 flex-1 text-base text-white"
                   placeholder="Mínimo 6 caracteres"
                   placeholderTextColor="#9CA3AF"
                   secureTextEntry={!showPassword}
@@ -192,14 +203,14 @@ export default function RegisterUsuarioScreen() {
                   <Ionicons
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                     size={20}
-                    color="#6B7280"
+                    color="#9CA3AF"
                   />
                 </TouchableOpacity>
               </Campo>
 
               <Campo label="Confirmar contraseña *" icon="lock-closed-outline">
                 <TextInput
-                  className="ml-3 flex-1 text-base text-gray-900"
+                  className="ml-3 flex-1 text-base text-white"
                   placeholder="Repite la contraseña"
                   placeholderTextColor="#9CA3AF"
                   secureTextEntry={!showConfirm}
@@ -210,23 +221,21 @@ export default function RegisterUsuarioScreen() {
                   <Ionicons
                     name={showConfirm ? 'eye-off-outline' : 'eye-outline'}
                     size={20}
-                    color="#6B7280"
+                    color="#9CA3AF"
                   />
                 </TouchableOpacity>
               </Campo>
 
-              <Campo label="URL de foto de perfil (opcional)" icon="image-outline">
-                <TextInput
-                  className="ml-3 flex-1 text-base text-gray-900"
-                  placeholder="https://..."
-                  placeholderTextColor="#9CA3AF"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="url"
-                  value={fotoUrl}
-                  onChangeText={setFotoUrl}
+              <View className="mb-4">
+                <SelectorFoto
+                  label="Foto de perfil (opcional)"
+                  circular
+                  fotoUrl={fotoUrl}
+                  fotoLocal={fotoLocal}
+                  onSeleccionar={setFotoLocal}
+                  onQuitar={() => { setFotoLocal(null); setFotoUrl(''); }}
                 />
-              </Campo>
+              </View>
 
               {error && <ErrorBox mensaje={error} />}
 
@@ -246,10 +255,10 @@ export default function RegisterUsuarioScreen() {
               {/* Fila edad / peso / altura */}
               <View className="mb-4 flex-row gap-3">
                 <View className="flex-1">
-                  <Text className="mb-2 text-sm font-medium text-gray-700">Edad *</Text>
-                  <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-3 py-3">
+                  <Text className="mb-2 text-sm font-medium text-neutral-200">Edad *</Text>
+                  <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-3 py-3">
                     <TextInput
-                      className="flex-1 text-base text-gray-900"
+                      className="flex-1 text-base text-white"
                       placeholder="25"
                       placeholderTextColor="#9CA3AF"
                       keyboardType="numeric"
@@ -260,10 +269,10 @@ export default function RegisterUsuarioScreen() {
                   </View>
                 </View>
                 <View className="flex-1">
-                  <Text className="mb-2 text-sm font-medium text-gray-700">Peso *</Text>
-                  <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-3 py-3">
+                  <Text className="mb-2 text-sm font-medium text-neutral-200">Peso *</Text>
+                  <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-3 py-3">
                     <TextInput
-                      className="flex-1 text-base text-gray-900"
+                      className="flex-1 text-base text-white"
                       placeholder="70"
                       placeholderTextColor="#9CA3AF"
                       keyboardType="numeric"
@@ -274,10 +283,10 @@ export default function RegisterUsuarioScreen() {
                   </View>
                 </View>
                 <View className="flex-1">
-                  <Text className="mb-2 text-sm font-medium text-gray-700">Altura *</Text>
-                  <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-3 py-3">
+                  <Text className="mb-2 text-sm font-medium text-neutral-200">Altura *</Text>
+                  <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-3 py-3">
                     <TextInput
-                      className="flex-1 text-base text-gray-900"
+                      className="flex-1 text-base text-white"
                       placeholder="175"
                       placeholderTextColor="#9CA3AF"
                       keyboardType="numeric"
@@ -291,7 +300,7 @@ export default function RegisterUsuarioScreen() {
 
               {/* Sexo */}
               <View className="mb-4">
-                <Text className="mb-2 text-sm font-medium text-gray-700">Sexo *</Text>
+                <Text className="mb-2 text-sm font-medium text-neutral-200">Sexo *</Text>
                 <View className="flex-row gap-3">
                   {(['masculino', 'femenino'] as Sexo[]).map((s) => (
                     <TouchableOpacity
@@ -300,7 +309,7 @@ export default function RegisterUsuarioScreen() {
                       className={`flex-1 items-center rounded-xl border py-3 ${
                         sexo === s
                           ? 'border-indigo-600 bg-indigo-600'
-                          : 'border-gray-200 bg-gray-50'
+                          : 'border-neutral-700 bg-black'
                       }`}
                     >
                       <Ionicons
@@ -310,7 +319,7 @@ export default function RegisterUsuarioScreen() {
                       />
                       <Text
                         className={`mt-1 text-sm font-medium ${
-                          sexo === s ? 'text-white' : 'text-gray-600'
+                          sexo === s ? 'text-white' : 'text-neutral-300'
                         }`}
                       >
                         {s === 'masculino' ? 'Masculino' : 'Femenino'}
@@ -322,7 +331,7 @@ export default function RegisterUsuarioScreen() {
 
               {/* Actividad diaria */}
               <View className="mb-4">
-                <Text className="mb-2 text-sm font-medium text-gray-700">Nivel de actividad *</Text>
+                <Text className="mb-2 text-sm font-medium text-neutral-200">Nivel de actividad *</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {ACTIVIDADES.map((a) => (
                     <TouchableOpacity
@@ -331,12 +340,12 @@ export default function RegisterUsuarioScreen() {
                       className={`rounded-lg border px-3 py-2 ${
                         actividad === a.valor
                           ? 'border-indigo-600 bg-indigo-600'
-                          : 'border-gray-200 bg-gray-50'
+                          : 'border-neutral-700 bg-black'
                       }`}
                     >
                       <Text
                         className={`text-sm font-medium ${
-                          actividad === a.valor ? 'text-white' : 'text-gray-600'
+                          actividad === a.valor ? 'text-white' : 'text-neutral-300'
                         }`}
                       >
                         {a.etiqueta}
@@ -348,7 +357,7 @@ export default function RegisterUsuarioScreen() {
 
               {/* Objetivo */}
               <View className="mb-4">
-                <Text className="mb-2 text-sm font-medium text-gray-700">Objetivo *</Text>
+                <Text className="mb-2 text-sm font-medium text-neutral-200">Objetivo *</Text>
                 <View className="flex-row gap-2">
                   {OBJETIVOS.map((o) => (
                     <TouchableOpacity
@@ -357,7 +366,7 @@ export default function RegisterUsuarioScreen() {
                       className={`flex-1 items-center rounded-xl border py-3 ${
                         objetivo === o.valor
                           ? 'border-indigo-600 bg-indigo-600'
-                          : 'border-gray-200 bg-gray-50'
+                          : 'border-neutral-700 bg-black'
                       }`}
                     >
                       <Ionicons
@@ -367,7 +376,7 @@ export default function RegisterUsuarioScreen() {
                       />
                       <Text
                         className={`mt-1 text-center text-xs font-medium ${
-                          objetivo === o.valor ? 'text-white' : 'text-gray-600'
+                          objetivo === o.valor ? 'text-white' : 'text-neutral-300'
                         }`}
                       >
                         {o.etiqueta}
@@ -380,7 +389,7 @@ export default function RegisterUsuarioScreen() {
               {/* Calorías objetivo (opcional) */}
               <Campo label="Calorías objetivo/día (opcional)" icon="flame-outline">
                 <TextInput
-                  className="ml-3 flex-1 text-base text-gray-900"
+                  className="ml-3 flex-1 text-base text-white"
                   placeholder="Ej: 2000"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="numeric"
@@ -416,7 +425,7 @@ export default function RegisterUsuarioScreen() {
           )}
 
           <TouchableOpacity onPress={() => router.back()} className="mt-4 items-center py-2">
-            <Text className="text-sm text-gray-500">
+            <Text className="text-sm text-neutral-400">
               ¿Ya tienes cuenta?{' '}
               <Text className="font-semibold text-indigo-600">Inicia sesión</Text>
             </Text>
@@ -438,9 +447,9 @@ function Campo({
 }) {
   return (
     <View className="mb-4">
-      <Text className="mb-2 text-sm font-medium text-gray-700">{label}</Text>
-      <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-        <Ionicons name={icon as any} size={20} color="#6B7280" />
+      <Text className="mb-2 text-sm font-medium text-neutral-200">{label}</Text>
+      <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-3">
+        <Ionicons name={icon as any} size={20} color="#9CA3AF" />
         {children}
       </View>
     </View>

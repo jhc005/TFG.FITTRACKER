@@ -52,11 +52,11 @@ function DocumentoRow({ doc }: { doc: DocumentoEntrenadorResponse }) {
     <TouchableOpacity
       onPress={() => Linking.openURL(doc.url)}
       activeOpacity={0.7}
-      className="mb-2 flex-row items-center rounded-xl bg-gray-50 px-4 py-3"
+      className="mb-2 flex-row items-center rounded-xl bg-black px-4 py-3"
     >
-      <Ionicons name="document-text-outline" size={22} color="#4F46E5" />
+      <Ionicons name="document-text-outline" size={22} color="#DC2626" />
       <View className="ml-3 flex-1">
-        <Text className="font-semibold text-gray-800">
+        <Text className="font-semibold text-neutral-100">
           {DOCUMENTO_LABELS[doc.tipo] ?? doc.tipo}
         </Text>
         <Text className="text-xs text-gray-400">
@@ -112,15 +112,15 @@ export default function EntrenadorDetalleScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50">
-        <ActivityIndicator size="large" color="#4F46E5" />
+      <View className="flex-1 items-center justify-center bg-black">
+        <ActivityIndicator size="large" color="#DC2626" />
       </View>
     );
   }
 
   if (error || !entrenador) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50 px-8">
+      <View className="flex-1 items-center justify-center bg-black px-8">
         <Text className="text-center text-red-500">{error ?? 'No encontrado'}</Text>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -137,13 +137,13 @@ export default function EntrenadorDetalleScreen() {
       <Stack.Screen
         options={{
           title: 'Detalle del entrenador',
-          headerStyle: { backgroundColor: '#4F46E5' },
+          headerStyle: { backgroundColor: '#DC2626' },
           headerTintColor: '#fff',
           headerTitleStyle: { fontWeight: 'bold' },
         }}
       />
 
-      <ScrollView className="flex-1 bg-gray-50">
+      <ScrollView className="flex-1 bg-black">
         {/* Cabecera del perfil */}
         <View className="items-center bg-indigo-600 pb-8 pt-6">
           {entrenador.fotoUrl ? (
@@ -166,18 +166,18 @@ export default function EntrenadorDetalleScreen() {
 
         <View className="p-4">
           {/* Fechas */}
-          <View className="mb-4 rounded-2xl bg-white p-4" style={{ elevation: 1 }}>
-            <Text className="mb-3 font-bold text-gray-700">Información</Text>
+          <View className="mb-4 rounded-2xl bg-neutral-900 p-4" style={{ elevation: 1 }}>
+            <Text className="mb-3 font-bold text-neutral-200">Información</Text>
             <View className="flex-row justify-between">
               <View className="flex-1">
                 <Text className="text-xs text-gray-400">Fecha de solicitud</Text>
-                <Text className="mt-1 font-semibold text-gray-800">
+                <Text className="mt-1 font-semibold text-neutral-100">
                   {formatFecha(entrenador.fechaSolicitud)}
                 </Text>
               </View>
               <View className="flex-1">
                 <Text className="text-xs text-gray-400">Fecha de aprobación</Text>
-                <Text className="mt-1 font-semibold text-gray-800">
+                <Text className="mt-1 font-semibold text-neutral-100">
                   {formatFecha(entrenador.fechaAprobacion)}
                 </Text>
               </View>
@@ -185,7 +185,7 @@ export default function EntrenadorDetalleScreen() {
             {entrenador.aprobadoPor && (
               <View className="mt-3">
                 <Text className="text-xs text-gray-400">Aprobado por</Text>
-                <Text className="mt-1 font-semibold text-gray-800">
+                <Text className="mt-1 font-semibold text-neutral-100">
                   {entrenador.aprobadoPor}
                 </Text>
               </View>
@@ -193,8 +193,8 @@ export default function EntrenadorDetalleScreen() {
           </View>
 
           {/* Documentos */}
-          <View className="mb-4 rounded-2xl bg-white p-4" style={{ elevation: 1 }}>
-            <Text className="mb-3 font-bold text-gray-700">
+          <View className="mb-4 rounded-2xl bg-neutral-900 p-4" style={{ elevation: 1 }}>
+            <Text className="mb-3 font-bold text-neutral-200">
               Documentos ({entrenador.documentos.length})
             </Text>
             {entrenador.documentos.length === 0 ? (
@@ -209,11 +209,11 @@ export default function EntrenadorDetalleScreen() {
           </View>
 
           {/* Botones de acción */}
-          <View className="mb-6 rounded-2xl bg-white p-4" style={{ elevation: 1 }}>
-            <Text className="mb-3 font-bold text-gray-700">Acciones</Text>
+          <View className="mb-6 rounded-2xl bg-neutral-900 p-4" style={{ elevation: 1 }}>
+            <Text className="mb-3 font-bold text-neutral-200">Acciones</Text>
 
             {actionLoading ? (
-              <ActivityIndicator color="#4F46E5" />
+              <ActivityIndicator color="#DC2626" />
             ) : (
               <>
                 {/* Pendiente → Aprobar o Rechazar */}

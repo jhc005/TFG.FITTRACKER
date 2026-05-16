@@ -69,6 +69,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/mi-dieta/**").hasAnyRole("USUARIO", "ENTRENADOR")
                         .requestMatchers("/api/analisis-nutricional/**").hasRole("USUARIO")
 
+                        // ── IMÁGENES (subida genérica de fotos) ────────────────
+                        // Cualquier usuario autenticado puede subir su propia foto
+                        // (perfil, receta). PENDIENTE incluido para el registro de
+                        // entrenador, que sube la foto antes de quedar activo.
+                        .requestMatchers(HttpMethod.POST, "/api/imagenes")
+                            .hasAnyRole("USUARIO", "ENTRENADOR", "PENDIENTE", "ADMIN")
+
                         // ── VINCULACIÓN ────────────────────────────────────────
                         .requestMatchers("/api/vinculacion/**").hasRole("USUARIO")
 

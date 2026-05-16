@@ -30,7 +30,7 @@ export default function EntrenadorCard({ entrenador, onPress }: Props) {
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      className="mx-4 mb-3 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
+      className="mx-4 mb-3 flex-row items-center rounded-2xl bg-neutral-900 p-4 shadow-sm"
       style={{ elevation: 2 }}
     >
       {/* Avatar */}
@@ -49,7 +49,7 @@ export default function EntrenadorCard({ entrenador, onPress }: Props) {
 
       {/* Info */}
       <View className="ml-3 flex-1">
-        <Text className="text-base font-semibold text-gray-900" numberOfLines={1}>
+        <Text className="text-base font-semibold text-white" numberOfLines={1}>
           {entrenador.nombre}
         </Text>
         <Text className="mt-0.5 text-xs text-gray-400">

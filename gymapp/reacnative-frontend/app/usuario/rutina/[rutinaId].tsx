@@ -102,7 +102,7 @@ export default function RutinaDetalle() {
 
   const screenOpts = {
     title: nombre ?? 'Rutina',
-    headerStyle: { backgroundColor: '#4F46E5' },
+    headerStyle: { backgroundColor: '#DC2626' },
     headerTintColor: '#fff',
     headerTitleStyle: { fontWeight: 'bold' as const },
   };
@@ -111,8 +111,8 @@ export default function RutinaDetalle() {
     return (
       <>
         <Stack.Screen options={screenOpts} />
-        <View className="flex-1 items-center justify-center bg-gray-50">
-          <ActivityIndicator size="large" color="#4F46E5" />
+        <View className="flex-1 items-center justify-center bg-black">
+          <ActivityIndicator size="large" color="#DC2626" />
         </View>
       </>
     );
@@ -122,9 +122,9 @@ export default function RutinaDetalle() {
     return (
       <>
         <Stack.Screen options={screenOpts} />
-        <View className="flex-1 items-center justify-center bg-gray-50 px-8">
+        <View className="flex-1 items-center justify-center bg-black px-8">
           <Ionicons name="cloud-offline-outline" size={48} color="#9CA3AF" />
-          <Text className="mt-4 text-center text-gray-500">{error}</Text>
+          <Text className="mt-4 text-center text-neutral-400">{error}</Text>
           <TouchableOpacity
             onPress={() => { setLoading(true); cargar().finally(() => setLoading(false)); }}
             className="mt-6 rounded-xl bg-indigo-600 px-6 py-3"
@@ -169,7 +169,7 @@ export default function RutinaDetalle() {
           const last = registrosEj[0];
 
           return (
-            <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm">
+            <View className="mb-3 rounded-2xl bg-neutral-900 p-4 shadow-sm">
               <View className="flex-row items-start">
                 {/* Número */}
                 <View className="mr-3 h-11 w-11 items-center justify-center rounded-xl bg-indigo-100">
@@ -178,7 +178,7 @@ export default function RutinaDetalle() {
 
                 {/* Contenido */}
                 <View className="flex-1">
-                  <Text className="font-semibold text-gray-900">
+                  <Text className="font-semibold text-white">
                     {ej?.nombre ?? `Ejercicio #${item.ejercicioId}`}
                   </Text>
                   {ej?.descripcion ? (
@@ -231,13 +231,13 @@ export default function RutinaDetalle() {
         onRequestClose={() => setModalItem(null)}
       >
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
             <View className="mb-1 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-gray-900">
+              <Text className="text-lg font-bold text-white">
                 {modalItem ? (ejercicios.get(modalItem.ejercicioId)?.nombre ?? 'Registrar serie') : ''}
               </Text>
               <TouchableOpacity onPress={() => setModalItem(null)}>
-                <Ionicons name="close" size={24} color="#6B7280" />
+                <Ionicons name="close" size={24} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
 
@@ -249,25 +249,25 @@ export default function RutinaDetalle() {
 
             <View className="mb-5 flex-row gap-4">
               <View className="flex-1">
-                <Text className="mb-2 text-sm font-medium text-gray-700">Repeticiones</Text>
+                <Text className="mb-2 text-sm font-medium text-neutral-200">Repeticiones</Text>
                 <TextInput
                   value={inputReps}
                   onChangeText={(t) => { setInputReps(t); setErrorModal(null); }}
                   placeholder="0"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="number-pad"
-                  className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 text-center text-2xl font-bold text-gray-900"
+                  className="rounded-xl border border-neutral-700 bg-black px-4 py-4 text-center text-2xl font-bold text-white"
                 />
               </View>
               <View className="flex-1">
-                <Text className="mb-2 text-sm font-medium text-gray-700">Peso (kg)</Text>
+                <Text className="mb-2 text-sm font-medium text-neutral-200">Peso (kg)</Text>
                 <TextInput
                   value={inputPeso}
                   onChangeText={(t) => { setInputPeso(t); setErrorModal(null); }}
                   placeholder="0"
                   placeholderTextColor="#9CA3AF"
                   keyboardType="decimal-pad"
-                  className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 text-center text-2xl font-bold text-gray-900"
+                  className="rounded-xl border border-neutral-700 bg-black px-4 py-4 text-center text-2xl font-bold text-white"
                 />
               </View>
             </View>
@@ -282,9 +282,9 @@ export default function RutinaDetalle() {
             <View className="flex-row gap-3">
               <TouchableOpacity
                 onPress={() => setModalItem(null)}
-                className="flex-1 items-center rounded-xl border border-gray-200 py-3.5"
+                className="flex-1 items-center rounded-xl border border-neutral-700 py-3.5"
               >
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleGuardar}

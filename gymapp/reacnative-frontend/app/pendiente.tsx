@@ -115,8 +115,8 @@ export default function PendienteScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+    <View className="flex-1 bg-neutral-900">
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
@@ -127,15 +127,15 @@ export default function PendienteScreen() {
             <View className="mb-4 h-20 w-20 items-center justify-center rounded-3xl bg-yellow-100">
               <Ionicons name="time-outline" size={44} color="#D97706" />
             </View>
-            <Text className="text-2xl font-bold text-gray-900">Solicitud en revisión</Text>
-            <Text className="mt-2 text-center text-sm leading-5 text-gray-500">
+            <Text className="text-2xl font-bold text-white">Solicitud en revisión</Text>
+            <Text className="mt-2 text-center text-sm leading-5 text-neutral-400">
               Tu cuenta está pendiente de validación por un administrador
             </Text>
           </View>
 
           {/* Pasos del proceso */}
-          <View className="mb-6 rounded-2xl bg-gray-50 p-5">
-            <Text className="mb-4 text-sm font-semibold text-gray-700">Estado del proceso</Text>
+          <View className="mb-6 rounded-2xl bg-black p-5">
+            <Text className="mb-4 text-sm font-semibold text-neutral-200">Estado del proceso</Text>
             <Paso numero={1} texto="Cuenta creada correctamente" completado />
             <Paso
               numero={2}
@@ -153,7 +153,7 @@ export default function PendienteScreen() {
           {/* Sección documentos */}
           <View className="mb-6">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text className="text-base font-semibold text-gray-900">Mis documentos</Text>
+              <Text className="text-base font-semibold text-white">Mis documentos</Text>
               <TouchableOpacity
                 onPress={abrirModal}
                 className="flex-row items-center rounded-lg bg-indigo-600 px-3 py-2"
@@ -164,9 +164,9 @@ export default function PendienteScreen() {
             </View>
 
             {cargando ? (
-              <ActivityIndicator color="#4F46E5" className="py-6" />
+              <ActivityIndicator color="#DC2626" className="py-6" />
             ) : documentos.length === 0 ? (
-              <View className="rounded-xl border border-dashed border-gray-300 px-4 py-8 items-center">
+              <View className="rounded-xl border border-dashed border-neutral-600 px-4 py-8 items-center">
                 <Ionicons name="document-outline" size={36} color="#D1D5DB" />
                 <Text className="mt-2 text-sm text-gray-400">
                   No hay documentos. Añade tu DNI, titulación o certificaciones
@@ -178,13 +178,13 @@ export default function PendienteScreen() {
                 return (
                   <View
                     key={doc.id}
-                    className="mb-3 flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-3"
+                    className="mb-3 flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-3"
                   >
                     <View className="mr-3 h-10 w-10 items-center justify-center rounded-lg bg-indigo-100">
-                      <Ionicons name={tipo?.icono as any ?? 'document-outline'} size={20} color="#4F46E5" />
+                      <Ionicons name={tipo?.icono as any ?? 'document-outline'} size={20} color="#DC2626" />
                     </View>
                     <View className="flex-1">
-                      <Text className="text-sm font-semibold text-gray-800">{tipo?.etiqueta ?? doc.tipo}</Text>
+                      <Text className="text-sm font-semibold text-neutral-100">{tipo?.etiqueta ?? doc.tipo}</Text>
                       <Text className="text-xs text-gray-400" numberOfLines={1}>
                         {doc.url}
                       </Text>
@@ -203,7 +203,7 @@ export default function PendienteScreen() {
 
           {/* Info */}
           <View className="mb-8 flex-row items-start rounded-xl bg-indigo-50 px-4 py-3">
-            <Ionicons name="information-circle-outline" size={18} color="#4F46E5" />
+            <Ionicons name="information-circle-outline" size={18} color="#DC2626" />
             <Text className="ml-2 flex-1 text-xs leading-5 text-indigo-700">
               El administrador revisará tus documentos antes de aprobar tu cuenta. El proceso suele
               tardar entre 24 y 48 horas.
@@ -213,10 +213,10 @@ export default function PendienteScreen() {
           {/* Logout */}
           <TouchableOpacity
             onPress={handleLogout}
-            className="flex-row items-center justify-center rounded-xl border border-gray-200 bg-gray-50 py-4"
+            className="flex-row items-center justify-center rounded-xl border border-neutral-700 bg-black py-4"
           >
-            <Ionicons name="log-out-outline" size={20} color="#6B7280" />
-            <Text className="ml-2 text-base font-medium text-gray-600">Cerrar sesión</Text>
+            <Ionicons name="log-out-outline" size={20} color="#9CA3AF" />
+            <Text className="ml-2 text-base font-medium text-neutral-300">Cerrar sesión</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -229,16 +229,16 @@ export default function PendienteScreen() {
         onRequestClose={() => setModalVisible(false)}
       >
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white px-6 pb-10 pt-6">
+          <View className="rounded-t-3xl bg-neutral-900 px-6 pb-10 pt-6">
             <View className="mb-5 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-gray-900">Añadir documento</Text>
+              <Text className="text-lg font-bold text-white">Añadir documento</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#6B7280" />
+                <Ionicons name="close" size={24} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
 
             {/* Selector de tipo */}
-            <Text className="mb-2 text-sm font-medium text-gray-700">Tipo de documento *</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Tipo de documento *</Text>
             <View className="mb-4 flex-row flex-wrap gap-2">
               {TIPOS.map((t) => (
                 <TouchableOpacity
@@ -247,7 +247,7 @@ export default function PendienteScreen() {
                   className={`flex-row items-center rounded-lg border px-3 py-2 ${
                     tipoSeleccionado === t.valor
                       ? 'border-indigo-600 bg-indigo-600'
-                      : 'border-gray-200 bg-gray-50'
+                      : 'border-neutral-700 bg-black'
                   }`}
                 >
                   <Ionicons
@@ -257,7 +257,7 @@ export default function PendienteScreen() {
                   />
                   <Text
                     className={`ml-1 text-sm font-medium ${
-                      tipoSeleccionado === t.valor ? 'text-white' : 'text-gray-600'
+                      tipoSeleccionado === t.valor ? 'text-white' : 'text-neutral-300'
                     }`}
                   >
                     {t.etiqueta}
@@ -267,11 +267,11 @@ export default function PendienteScreen() {
             </View>
 
             {/* URL */}
-            <Text className="mb-2 text-sm font-medium text-gray-700">URL del documento *</Text>
-            <View className="mb-1 flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-              <Ionicons name="link-outline" size={20} color="#6B7280" />
+            <Text className="mb-2 text-sm font-medium text-neutral-200">URL del documento *</Text>
+            <View className="mb-1 flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-3">
+              <Ionicons name="link-outline" size={20} color="#9CA3AF" />
               <TextInput
-                className="ml-3 flex-1 text-base text-gray-900"
+                className="ml-3 flex-1 text-base text-white"
                 placeholder="https://drive.google.com/..."
                 placeholderTextColor="#9CA3AF"
                 autoCapitalize="none"
@@ -326,20 +326,20 @@ function Paso({
       <View className="mr-3 items-center">
         <View
           className={`h-7 w-7 items-center justify-center rounded-full ${
-            completado ? 'bg-indigo-600' : 'bg-gray-200'
+            completado ? 'bg-indigo-600' : 'bg-neutral-700'
           }`}
         >
           {completado ? (
             <Ionicons name="checkmark" size={14} color="white" />
           ) : (
-            <Text className="text-xs font-bold text-gray-500">{numero}</Text>
+            <Text className="text-xs font-bold text-neutral-400">{numero}</Text>
           )}
         </View>
         {!ultimo && (
-          <View className={`mt-1 h-6 w-0.5 ${completado ? 'bg-indigo-300' : 'bg-gray-200'}`} />
+          <View className={`mt-1 h-6 w-0.5 ${completado ? 'bg-indigo-300' : 'bg-neutral-700'}`} />
         )}
       </View>
-      <Text className={`flex-1 pt-1 text-sm leading-5 ${completado ? 'font-medium text-gray-800' : 'text-gray-500'}`}>
+      <Text className={`flex-1 pt-1 text-sm leading-5 ${completado ? 'font-medium text-neutral-100' : 'text-neutral-400'}`}>
         {texto}
       </Text>
     </View>

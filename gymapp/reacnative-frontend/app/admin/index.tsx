@@ -76,7 +76,7 @@ export default function AdminEntrenadoresScreen() {
       <Stack.Screen
         options={{
           title: 'Panel de Administración',
-          headerStyle: { backgroundColor: '#4F46E5' },
+          headerStyle: { backgroundColor: '#DC2626' },
           headerTintColor: '#fff',
           headerTitleStyle: { fontWeight: 'bold' },
           headerRight: () => (
@@ -87,7 +87,7 @@ export default function AdminEntrenadoresScreen() {
         }}
       />
 
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-black">
         {/* Resumen */}
         <View className="bg-indigo-600 px-4 pb-5 pt-2">
           <Text className="text-center text-sm text-indigo-200">
@@ -97,7 +97,7 @@ export default function AdminEntrenadoresScreen() {
         </View>
 
         {/* Tabs de filtro */}
-        <View className="flex-row bg-white px-2 py-2 shadow-sm">
+        <View className="flex-row bg-neutral-900 px-2 py-2 shadow-sm">
           {FILTROS.map((f) => {
             const active = filtro === f.value;
             return (
@@ -110,7 +110,7 @@ export default function AdminEntrenadoresScreen() {
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    active ? 'text-white' : 'text-gray-500'
+                    active ? 'text-white' : 'text-neutral-400'
                   }`}
                 >
                   {f.label}
@@ -123,7 +123,7 @@ export default function AdminEntrenadoresScreen() {
         {/* Contenido */}
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color="#4F46E5" />
+            <ActivityIndicator size="large" color="#DC2626" />
             <Text className="mt-3 text-gray-400">Cargando entrenadores...</Text>
           </View>
         ) : error ? (
@@ -145,8 +145,8 @@ export default function AdminEntrenadoresScreen() {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={() => fetchEntrenadores(true)}
-                colors={['#4F46E5']}
-                tintColor="#4F46E5"
+                colors={['#DC2626']}
+                tintColor="#DC2626"
               />
             }
             renderItem={({ item }) => (

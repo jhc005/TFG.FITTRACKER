@@ -48,16 +48,16 @@ export default function RecuperarContrasenaScreen() {
 
   if (enviado) {
     return (
-      <View className="flex-1 items-center justify-center bg-white px-8">
-        <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <View className="flex-1 items-center justify-center bg-neutral-900 px-8">
+        <StatusBar barStyle="light-content" backgroundColor="#000000" />
         <Stack.Screen options={{ headerShown: false }} />
         <View className="mb-6 h-20 w-20 items-center justify-center rounded-3xl bg-green-100">
           <Ionicons name="checkmark-circle-outline" size={44} color="#16A34A" />
         </View>
-        <Text className="mb-2 text-2xl font-bold text-gray-900">Correo enviado</Text>
-        <Text className="mb-8 text-center text-sm leading-5 text-gray-500">
+        <Text className="mb-2 text-2xl font-bold text-white">Correo enviado</Text>
+        <Text className="mb-8 text-center text-sm leading-5 text-neutral-400">
           Revisa tu bandeja de entrada en{' '}
-          <Text className="font-semibold text-gray-700">{email}</Text> y sigue las instrucciones
+          <Text className="font-semibold text-neutral-200">{email}</Text> y sigue las instrucciones
           para restablecer tu contraseña.
         </Text>
         <TouchableOpacity
@@ -73,9 +73,9 @@ export default function RecuperarContrasenaScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-neutral-900"
     >
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScrollView
@@ -88,16 +88,16 @@ export default function RecuperarContrasenaScreen() {
             onPress={() => router.back()}
             className="mb-8 flex-row items-center"
           >
-            <Ionicons name="arrow-back" size={22} color="#4F46E5" />
+            <Ionicons name="arrow-back" size={22} color="#DC2626" />
             <Text className="ml-2 text-sm font-medium text-indigo-600">Volver</Text>
           </TouchableOpacity>
 
           <View className="mb-8 items-center">
             <View className="mb-4 h-20 w-20 items-center justify-center rounded-3xl bg-indigo-100">
-              <Ionicons name="lock-open-outline" size={44} color="#4F46E5" />
+              <Ionicons name="lock-open-outline" size={44} color="#DC2626" />
             </View>
-            <Text className="text-2xl font-bold text-gray-900">Recuperar contraseña</Text>
-            <Text className="mt-2 text-center text-sm leading-5 text-gray-500">
+            <Text className="text-2xl font-bold text-white">Recuperar contraseña</Text>
+            <Text className="mt-2 text-center text-sm leading-5 text-neutral-400">
               {esEntrenador
                 ? 'Solo se enviará el correo si tu cuenta de entrenador está activa.'
                 : 'Te enviaremos un enlace para restablecer tu contraseña.'}
@@ -106,11 +106,11 @@ export default function RecuperarContrasenaScreen() {
 
           {/* Email */}
           <View className="mb-6">
-            <Text className="mb-2 text-sm font-medium text-gray-700">Correo electrónico</Text>
-            <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-              <Ionicons name="mail-outline" size={20} color="#6B7280" />
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Correo electrónico</Text>
+            <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-3">
+              <Ionicons name="mail-outline" size={20} color="#9CA3AF" />
               <TextInput
-                className="ml-3 flex-1 text-base text-gray-900"
+                className="ml-3 flex-1 text-base text-white"
                 placeholder="tu@email.com"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="email-address"

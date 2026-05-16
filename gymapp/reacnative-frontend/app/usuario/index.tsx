@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   FlatList,
   ScrollView,
@@ -23,6 +24,9 @@ import {
   type ActividadDiaria,
   type Objetivo,
 } from '../../api/usuarioApi';
+import { subirImagen, type ImagenLocal } from '../../api/imagenApi';
+import { SelectorFoto } from '../../components/SelectorFoto';
+import { Avatar } from '../../components/Avatar';
 import { useAuthStore } from '../../store/store';
 import type {
   UsuarioResponse,
@@ -103,6 +107,7 @@ export default function UsuarioHome() {
   const [modalPerfil, setModalPerfil] = useState(false);
   const [editNombre, setEditNombre] = useState('');
   const [editFotoUrl, setEditFotoUrl] = useState('');
+  const [editFotoLocal, setEditFotoLocal] = useState<ImagenLocal | null>(null);
   const [editPeso, setEditPeso] = useState('');
   const [editAltura, setEditAltura] = useState('');
   const [editEdad, setEditEdad] = useState('');
@@ -162,6 +167,7 @@ export default function UsuarioHome() {
   const abrirModalPerfil = () => {
     setEditNombre(perfil?.nombre ?? '');
     setEditFotoUrl(perfil?.fotoUrl ?? '');
+    setEditFotoLocal(null);
     setEditPeso(perfil?.peso != null ? String(perfil.peso) : '');
     setEditAltura(perfil?.altura != null ? String(perfil.altura) : '');
     setEditEdad(perfil?.edad != null ? String(perfil.edad) : '');
@@ -177,11 +183,15 @@ export default function UsuarioHome() {
     setGuardandoPerfil(true);
     setErrorPerfil(null);
     try {
+      let fotoFinal: string | null = editFotoUrl.trim() || null;
+      if (editFotoLocal) {
+        fotoFinal = await subirImagen(editFotoLocal, token);
+      }
       const updated = await actualizarUsuario(
         userId,
         {
           nombre: editNombre.trim(),
-          fotoUrl: editFotoUrl.trim() || null,
+          fotoUrl: fotoFinal,
           peso: editPeso ? Number(editPeso) : undefined,
           altura: editAltura ? Number(editAltura) : undefined,
           edad: editEdad ? Number(editEdad) : undefined,
@@ -202,8 +212,6 @@ export default function UsuarioHome() {
   const recetaMap = new Map(recetas.map((r) => [r.id, r]));
   const comidasDelDia = dieta.filter((d) => d.diaSemana === diaSeleccionado);
 
-  const iniciales = (nombre: string) =>
-    nombre.split(' ').slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
 
   // ── Render ───────────────────────────────────────────────────────────────────
 
@@ -211,8 +219,8 @@ export default function UsuarioHome() {
     return (
       <>
         <Stack.Screen options={headerOpts(handleLogout)} />
-        <View className="flex-1 items-center justify-center bg-gray-50">
-          <ActivityIndicator size="large" color="#4F46E5" />
+        <View className="flex-1 items-center justify-center bg-black">
+          <ActivityIndicator size="large" color="#DC2626" />
         </View>
       </>
     );
@@ -222,9 +230,9 @@ export default function UsuarioHome() {
     return (
       <>
         <Stack.Screen options={headerOpts(handleLogout)} />
-        <View className="flex-1 items-center justify-center bg-gray-50 px-8">
+        <View className="flex-1 items-center justify-center bg-black px-8">
           <Ionicons name="cloud-offline-outline" size={48} color="#9CA3AF" />
-          <Text className="mt-4 text-center text-gray-500">{error}</Text>
+          <Text className="mt-4 text-center text-neutral-400">{error}</Text>
           <TouchableOpacity
             onPress={() => { setLoading(true); cargarDatos().finally(() => setLoading(false)); }}
             className="mt-6 rounded-xl bg-indigo-600 px-6 py-3"
@@ -240,9 +248,9 @@ export default function UsuarioHome() {
     <>
       <Stack.Screen options={headerOpts(handleLogout)} />
 
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-black">
         {/* Tab bar */}
-        <View className="flex-row border-b border-gray-100 bg-white shadow-sm">
+        <View className="flex-row border-b border-neutral-800 bg-neutral-900 shadow-sm">
           {(
             [
               ['perfil', 'person-outline', 'Perfil'],
@@ -257,7 +265,7 @@ export default function UsuarioHome() {
                 tab === key ? 'border-indigo-600' : 'border-transparent'
               }`}
             >
-              <Ionicons name={icon as any} size={20} color={tab === key ? '#4F46E5' : '#9CA3AF'} />
+              <Ionicons name={icon as any} size={20} color={tab === key ? '#DC2626' : '#9CA3AF'} />
               <Text
                 className={`mt-0.5 text-xs font-semibold ${
                   tab === key ? 'text-indigo-600' : 'text-gray-400'
@@ -273,18 +281,16 @@ export default function UsuarioHome() {
         {tab === 'perfil' && (
           <ScrollView
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />
+              <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />
             }
             contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
           >
             {/* Avatar + nombre + objetivo */}
-            <View className="mb-4 items-center rounded-2xl bg-white p-6 shadow-sm">
-              <View className="mb-3 h-20 w-20 items-center justify-center rounded-full bg-indigo-100">
-                <Text className="text-2xl font-bold text-indigo-600">
-                  {perfil ? iniciales(perfil.nombre) : '?'}
-                </Text>
+            <View className="mb-4 items-center rounded-2xl bg-neutral-900 p-6 shadow-sm">
+              <View className="mb-3">
+                <Avatar fotoUrl={perfil?.fotoUrl} nombre={perfil?.nombre} size={80} />
               </View>
-              <Text className="text-xl font-bold text-gray-900">{perfil?.nombre ?? '—'}</Text>
+              <Text className="text-xl font-bold text-white">{perfil?.nombre ?? '—'}</Text>
               {perfil?.objetivo && (
                 <View
                   className={`mt-2 rounded-full px-4 py-1 ${
@@ -302,9 +308,9 @@ export default function UsuarioHome() {
               )}
               {perfil?.caloriasObjetivo != null && (
                 <View className="mt-3 flex-row items-center gap-1">
-                  <Ionicons name="flame-outline" size={16} color="#6B7280" />
-                  <Text className="text-sm text-gray-500">
-                    <Text className="font-semibold text-gray-800">{perfil.caloriasObjetivo} kcal</Text>
+                  <Ionicons name="flame-outline" size={16} color="#9CA3AF" />
+                  <Text className="text-sm text-neutral-400">
+                    <Text className="font-semibold text-neutral-100">{perfil.caloriasObjetivo} kcal</Text>
                     {' '}objetivo diario
                   </Text>
                 </View>
@@ -313,13 +319,13 @@ export default function UsuarioHome() {
                 onPress={abrirModalPerfil}
                 className="mt-4 flex-row items-center gap-2 rounded-xl bg-indigo-50 px-5 py-2.5"
               >
-                <Ionicons name="pencil-outline" size={16} color="#4F46E5" />
+                <Ionicons name="pencil-outline" size={16} color="#DC2626" />
                 <Text className="font-semibold text-indigo-600">Editar perfil</Text>
               </TouchableOpacity>
             </View>
 
             {/* Stats */}
-            <View className="mb-4 rounded-2xl bg-white p-4 shadow-sm">
+            <View className="mb-4 rounded-2xl bg-neutral-900 p-4 shadow-sm">
               <Text className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">
                 Mis datos
               </Text>
@@ -341,13 +347,13 @@ export default function UsuarioHome() {
             {/* Asistente nutricional IA */}
             <TouchableOpacity
               onPress={() => router.push('/usuario/chat-nutricion' as any)}
-              className="mb-4 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
+              className="mb-4 flex-row items-center rounded-2xl bg-neutral-900 p-4 shadow-sm"
             >
               <View className="mr-3 h-12 w-12 items-center justify-center rounded-xl bg-indigo-100">
-                <Ionicons name="sparkles" size={22} color="#4F46E5" />
+                <Ionicons name="sparkles" size={22} color="#DC2626" />
               </View>
               <View className="flex-1">
-                <Text className="font-semibold text-gray-900">Asistente nutricional IA</Text>
+                <Text className="font-semibold text-white">Asistente nutricional IA</Text>
                 <Text className="mt-0.5 text-xs text-gray-400">
                   Envía una foto de un plato y descubre sus macros
                 </Text>
@@ -375,7 +381,7 @@ export default function UsuarioHome() {
             data={rutinas}
             keyExtractor={(r) => String(r.id)}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />
+              <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />
             }
             contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
             ListEmptyComponent={
@@ -395,13 +401,13 @@ export default function UsuarioHome() {
                     `/usuario/rutina/${rut.id}?entrenadorId=${entrenadorId}&nombre=${encodeURIComponent(rut.nombre)}&nivel=${rut.nivel}` as any
                   )
                 }
-                className="mb-3 flex-row items-center rounded-2xl bg-white p-4 shadow-sm"
+                className="mb-3 flex-row items-center rounded-2xl bg-neutral-900 p-4 shadow-sm"
               >
                 <View className="mr-3 h-12 w-12 items-center justify-center rounded-xl bg-indigo-100">
                   <Text className="text-lg font-bold text-indigo-600">{rut.nivel}</Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="font-semibold text-gray-900">{rut.nombre}</Text>
+                  <Text className="font-semibold text-white">{rut.nombre}</Text>
                   <Text className="mt-0.5 text-xs text-gray-400">
                     Nivel {rut.nivel} · {rut.esPersonalizada ? 'Personalizada' : 'General'}
                   </Text>
@@ -419,7 +425,7 @@ export default function UsuarioHome() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              className="max-h-16 bg-white"
+              className="max-h-16 bg-neutral-900"
               contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 10, gap: 6 }}
             >
               {DIAS.map((d) => (
@@ -427,12 +433,12 @@ export default function UsuarioHome() {
                   key={d.valor}
                   onPress={() => setDiaSeleccionado(d.valor)}
                   className={`rounded-xl px-4 py-1.5 ${
-                    diaSeleccionado === d.valor ? 'bg-indigo-600' : 'bg-gray-100'
+                    diaSeleccionado === d.valor ? 'bg-indigo-600' : 'bg-neutral-800'
                   }`}
                 >
                   <Text
                     className={`text-center text-xs font-bold ${
-                      diaSeleccionado === d.valor ? 'text-white' : 'text-gray-500'
+                      diaSeleccionado === d.valor ? 'text-white' : 'text-neutral-400'
                     }`}
                   >
                     {d.short}
@@ -450,7 +456,7 @@ export default function UsuarioHome() {
 
             <ScrollView
               refreshControl={
-                <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />
+                <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />
               }
               contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
             >
@@ -477,14 +483,21 @@ export default function UsuarioHome() {
                   return (
                     <View key={tipo.valor} className="mb-5">
                       <View className="mb-2 flex-row items-center gap-2">
-                        <Ionicons name={tipo.icon as any} size={18} color="#4F46E5" />
-                        <Text className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <Ionicons name={tipo.icon as any} size={18} color="#DC2626" />
+                        <Text className="text-xs font-bold uppercase tracking-wider text-neutral-400">
                           {tipo.label}
                         </Text>
                       </View>
                       {meals.map((rec) => (
-                        <View key={rec.id} className="mb-3 rounded-2xl bg-white p-4 shadow-sm">
-                          <Text className="font-semibold text-gray-900">{rec.nombre}</Text>
+                        <View key={rec.id} className="mb-3 rounded-2xl bg-neutral-900 p-4 shadow-sm">
+                          {rec.fotoUrl ? (
+                            <Image
+                              source={{ uri: rec.fotoUrl }}
+                              className="mb-3 h-32 w-full rounded-xl"
+                              resizeMode="cover"
+                            />
+                          ) : null}
+                          <Text className="font-semibold text-white">{rec.nombre}</Text>
                           {rec.instrucciones ? (
                             <Text className="mt-1 text-xs text-gray-400" numberOfLines={2}>
                               {rec.instrucciones}
@@ -524,76 +537,76 @@ export default function UsuarioHome() {
         onRequestClose={() => setModalPerfil(false)}
       >
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white" style={{ maxHeight: '92%' }}>
+          <View className="rounded-t-3xl bg-neutral-900" style={{ maxHeight: '92%' }}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{ padding: 24 }}
             >
               <View className="mb-5 flex-row items-center justify-between">
-                <Text className="text-lg font-bold text-gray-900">Editar perfil</Text>
+                <Text className="text-lg font-bold text-white">Editar perfil</Text>
                 <TouchableOpacity onPress={() => setModalPerfil(false)}>
-                  <Ionicons name="close" size={24} color="#6B7280" />
+                  <Ionicons name="close" size={24} color="#9CA3AF" />
                 </TouchableOpacity>
               </View>
 
-              <Text className="mb-2 text-sm font-medium text-gray-700">Nombre *</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Nombre *</Text>
               <TextInput
                 value={editNombre}
                 onChangeText={(t) => { setEditNombre(t); setErrorPerfil(null); }}
                 placeholder="Tu nombre"
                 placeholderTextColor="#9CA3AF"
                 autoCapitalize="words"
-                className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+                className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
               />
 
-              <Text className="mb-2 text-sm font-medium text-gray-700">URL de foto (opcional)</Text>
-              <TextInput
-                value={editFotoUrl}
-                onChangeText={setEditFotoUrl}
-                placeholder="https://..."
-                placeholderTextColor="#9CA3AF"
-                autoCapitalize="none"
-                keyboardType="url"
-                className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
-              />
+              <View className="mb-4">
+                <SelectorFoto
+                  label="Foto de perfil (opcional)"
+                  circular
+                  fotoUrl={editFotoUrl}
+                  fotoLocal={editFotoLocal}
+                  onSeleccionar={setEditFotoLocal}
+                  onQuitar={() => { setEditFotoLocal(null); setEditFotoUrl(''); }}
+                />
+              </View>
 
               <View className="mb-4 flex-row gap-2">
                 <View className="flex-1">
-                  <Text className="mb-2 text-sm font-medium text-gray-700">Peso (kg)</Text>
+                  <Text className="mb-2 text-sm font-medium text-neutral-200">Peso (kg)</Text>
                   <TextInput
                     value={editPeso}
                     onChangeText={setEditPeso}
                     placeholder="70"
                     placeholderTextColor="#9CA3AF"
                     keyboardType="decimal-pad"
-                    className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-center text-gray-900"
+                    className="rounded-xl border border-neutral-700 bg-black px-3 py-3 text-center text-white"
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="mb-2 text-sm font-medium text-gray-700">Altura (cm)</Text>
+                  <Text className="mb-2 text-sm font-medium text-neutral-200">Altura (cm)</Text>
                   <TextInput
                     value={editAltura}
                     onChangeText={setEditAltura}
                     placeholder="175"
                     placeholderTextColor="#9CA3AF"
                     keyboardType="number-pad"
-                    className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-center text-gray-900"
+                    className="rounded-xl border border-neutral-700 bg-black px-3 py-3 text-center text-white"
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="mb-2 text-sm font-medium text-gray-700">Edad</Text>
+                  <Text className="mb-2 text-sm font-medium text-neutral-200">Edad</Text>
                   <TextInput
                     value={editEdad}
                     onChangeText={setEditEdad}
                     placeholder="25"
                     placeholderTextColor="#9CA3AF"
                     keyboardType="number-pad"
-                    className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-center text-gray-900"
+                    className="rounded-xl border border-neutral-700 bg-black px-3 py-3 text-center text-white"
                   />
                 </View>
               </View>
 
-              <Text className="mb-2 text-sm font-medium text-gray-700">Nivel de actividad diaria</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Nivel de actividad diaria</Text>
               <View className="mb-4 flex-row flex-wrap gap-2">
                 {ACTIVIDADES.map((a) => (
                   <TouchableOpacity
@@ -602,12 +615,12 @@ export default function UsuarioHome() {
                     className={`rounded-xl border px-3 py-2 ${
                       editActividad === a.valor
                         ? 'border-indigo-600 bg-indigo-600'
-                        : 'border-gray-200 bg-gray-50'
+                        : 'border-neutral-700 bg-black'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        editActividad === a.valor ? 'text-white' : 'text-gray-600'
+                        editActividad === a.valor ? 'text-white' : 'text-neutral-300'
                       }`}
                     >
                       {a.label}
@@ -616,7 +629,7 @@ export default function UsuarioHome() {
                 ))}
               </View>
 
-              <Text className="mb-2 text-sm font-medium text-gray-700">Objetivo</Text>
+              <Text className="mb-2 text-sm font-medium text-neutral-200">Objetivo</Text>
               <View className="mb-4 flex-row gap-2">
                 {(['volumen', 'definicion'] as const).map((obj) => (
                   <TouchableOpacity
@@ -625,12 +638,12 @@ export default function UsuarioHome() {
                     className={`flex-1 items-center rounded-xl border py-2.5 ${
                       editObjetivo === obj
                         ? 'border-indigo-600 bg-indigo-600'
-                        : 'border-gray-200 bg-gray-50'
+                        : 'border-neutral-700 bg-black'
                     }`}
                   >
                     <Text
                       className={`text-sm font-semibold ${
-                        editObjetivo === obj ? 'text-white' : 'text-gray-600'
+                        editObjetivo === obj ? 'text-white' : 'text-neutral-300'
                       }`}
                     >
                       {obj === 'volumen' ? 'Volumen' : 'Definición'}
@@ -642,7 +655,7 @@ export default function UsuarioHome() {
               {/* Calorías objetivo (solo lectura) */}
               {perfil?.caloriasObjetivo != null && (
                 <View className="mb-5 flex-row items-center gap-2 rounded-xl bg-indigo-50 px-4 py-3">
-                  <Ionicons name="flame-outline" size={18} color="#4F46E5" />
+                  <Ionicons name="flame-outline" size={18} color="#DC2626" />
                   <Text className="flex-1 text-sm text-indigo-700">
                     Calorías objetivo:{' '}
                     <Text className="font-bold">{perfil.caloriasObjetivo} kcal</Text>
@@ -661,9 +674,9 @@ export default function UsuarioHome() {
               <View className="flex-row gap-3">
                 <TouchableOpacity
                   onPress={() => setModalPerfil(false)}
-                  className="flex-1 items-center rounded-xl border border-gray-200 py-3"
+                  className="flex-1 items-center rounded-xl border border-neutral-700 py-3"
                 >
-                  <Text className="font-semibold text-gray-600">Cancelar</Text>
+                  <Text className="font-semibold text-neutral-300">Cancelar</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={handleGuardarPerfil}
@@ -689,9 +702,9 @@ export default function UsuarioHome() {
 
 function StatCard({ label, value, icon }: { label: string; value: string; icon: string }) {
   return (
-    <View className="flex-1 items-center rounded-xl bg-gray-50 p-3">
-      <Ionicons name={icon as any} size={18} color="#4F46E5" />
-      <Text className="mt-1 text-sm font-semibold text-gray-800" numberOfLines={1}>
+    <View className="flex-1 items-center rounded-xl bg-black p-3">
+      <Ionicons name={icon as any} size={18} color="#DC2626" />
+      <Text className="mt-1 text-sm font-semibold text-neutral-100" numberOfLines={1}>
         {value}
       </Text>
       <Text className="text-xs text-gray-400">{label}</Text>
@@ -728,7 +741,7 @@ function MacroBadge({
 function headerOpts(onLogout: () => void) {
   return {
     title: 'Mi FitTracker',
-    headerStyle: { backgroundColor: '#4F46E5' },
+    headerStyle: { backgroundColor: '#DC2626' },
     headerTintColor: '#fff',
     headerTitleStyle: { fontWeight: 'bold' as const },
     headerRight: () => (

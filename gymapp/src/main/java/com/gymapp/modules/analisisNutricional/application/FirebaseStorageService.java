@@ -32,12 +32,23 @@ public class FirebaseStorageService {
     }
 
     public String subirImagenAnalisis(MultipartFile file, String usuarioId) {
+        return subirImagen(file, "analisis-nutricional", usuarioId);
+    }
+
+    /**
+     * Sube una imagen genérica (perfiles, recetas, ...) al bucket de Firebase
+     * y devuelve su URL pública con token de descarga.
+     *
+     * @param carpeta carpeta lógica dentro del bucket (p. ej. "perfiles")
+     * @param ownerId identificador del propietario (uid) para aislar rutas
+     */
+    public String subirImagen(MultipartFile file, String carpeta, String ownerId) {
         validar(file);
 
         String contentType = file.getContentType();
         String extension = extraerExtension(file.getOriginalFilename(), contentType);
-        String objectName = String.format("analisis-nutricional/%s/%s%s",
-                usuarioId, UUID.randomUUID(), extension);
+        String objectName = String.format("%s/%s/%s%s",
+                carpeta, ownerId, UUID.randomUUID(), extension);
 
         String downloadToken = UUID.randomUUID().toString();
         Map<String, String> metadata = new HashMap<>();

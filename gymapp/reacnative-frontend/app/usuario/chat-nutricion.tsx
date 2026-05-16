@@ -186,8 +186,8 @@ export default function ChatNutricionScreen() {
     return (
       <>
         <Stack.Screen options={headerOpts} />
-        <View className="flex-1 items-center justify-center bg-gray-50">
-          <ActivityIndicator size="large" color="#4F46E5" />
+        <View className="flex-1 items-center justify-center bg-black">
+          <ActivityIndicator size="large" color="#DC2626" />
         </View>
       </>
     );
@@ -199,12 +199,12 @@ export default function ChatNutricionScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-        className="flex-1 bg-gray-50"
+        className="flex-1 bg-black"
       >
         {mensajes.length === 0 ? (
           <View className="flex-1 items-center justify-center px-8">
             <Ionicons name="chatbubble-ellipses-outline" size={64} color="#D1D5DB" />
-            <Text className="mt-4 text-center font-semibold text-gray-500">
+            <Text className="mt-4 text-center font-semibold text-neutral-400">
               Envía una foto de tu plato
             </Text>
             <Text className="mt-2 text-center text-sm text-gray-400">
@@ -224,7 +224,7 @@ export default function ChatNutricionScreen() {
         )}
 
         {/* Input inferior */}
-        <View className="border-t border-gray-100 bg-white p-3">
+        <View className="border-t border-neutral-800 bg-neutral-900 p-3">
           {imagenSeleccionada && (
             <View className="mb-2 flex-row items-center rounded-xl bg-indigo-50 p-2">
               <Image
@@ -238,7 +238,7 @@ export default function ChatNutricionScreen() {
                 onPress={() => setImagenSeleccionada(null)}
                 className="rounded-full p-1"
               >
-                <Ionicons name="close-circle" size={22} color="#6366F1" />
+                <Ionicons name="close-circle" size={22} color="#EF4444" />
               </TouchableOpacity>
             </View>
           )}
@@ -248,13 +248,13 @@ export default function ChatNutricionScreen() {
               onPress={seleccionarImagen}
               disabled={enviando}
               className={`h-11 w-11 items-center justify-center rounded-full ${
-                enviando ? 'bg-gray-200' : 'bg-indigo-100'
+                enviando ? 'bg-neutral-700' : 'bg-indigo-100'
               }`}
             >
               <Ionicons
                 name="camera"
                 size={22}
-                color={enviando ? '#9CA3AF' : '#4F46E5'}
+                color={enviando ? '#9CA3AF' : '#DC2626'}
               />
             </TouchableOpacity>
 
@@ -266,7 +266,7 @@ export default function ChatNutricionScreen() {
               editable={!enviando}
               multiline
               maxLength={500}
-              className="max-h-24 flex-1 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-gray-900"
+              className="max-h-24 flex-1 rounded-2xl border border-neutral-700 bg-black px-4 py-2.5 text-white"
             />
 
             <TouchableOpacity
@@ -293,10 +293,10 @@ export default function ChatNutricionScreen() {
 function Burbuja({ mensaje }: { mensaje: Mensaje }) {
   if (mensaje.tipo === 'pendiente') {
     return (
-      <View className="mb-3 mr-12 self-start rounded-2xl rounded-tl-sm bg-white p-4 shadow-sm">
+      <View className="mb-3 mr-12 self-start rounded-2xl rounded-tl-sm bg-neutral-900 p-4 shadow-sm">
         <View className="flex-row items-center gap-2">
-          <ActivityIndicator size="small" color="#4F46E5" />
-          <Text className="text-sm text-gray-500">Analizando la imagen…</Text>
+          <ActivityIndicator size="small" color="#DC2626" />
+          <Text className="text-sm text-neutral-400">Analizando la imagen…</Text>
         </View>
       </View>
     );
@@ -320,17 +320,17 @@ function Burbuja({ mensaje }: { mensaje: Mensaje }) {
   // mensaje.tipo === 'ia'
   const a = mensaje.analisis;
   return (
-    <View className="mb-3 mr-12 max-w-[88%] self-start rounded-2xl rounded-tl-sm bg-white p-4 shadow-sm">
+    <View className="mb-3 mr-12 max-w-[88%] self-start rounded-2xl rounded-tl-sm bg-neutral-900 p-4 shadow-sm">
       <View className="mb-2 flex-row items-center gap-2">
         <View className="h-7 w-7 items-center justify-center rounded-full bg-indigo-100">
-          <Ionicons name="sparkles" size={14} color="#4F46E5" />
+          <Ionicons name="sparkles" size={14} color="#DC2626" />
         </View>
-        <Text className="flex-1 text-base font-bold text-gray-900" numberOfLines={2}>
+        <Text className="flex-1 text-base font-bold text-white" numberOfLines={2}>
           {a.nombrePlato ?? 'Análisis'}
         </Text>
         {a.confianza != null && (
-          <View className="rounded-full bg-gray-100 px-2 py-0.5">
-            <Text className="text-[10px] font-semibold text-gray-500">
+          <View className="rounded-full bg-neutral-800 px-2 py-0.5">
+            <Text className="text-[10px] font-semibold text-neutral-400">
               {Math.round(a.confianza * 100)}%
             </Text>
           </View>
@@ -346,15 +346,15 @@ function Burbuja({ mensaje }: { mensaje: Mensaje }) {
       </View>
 
       {a.resumen ? (
-        <Text className="mt-1 text-sm text-gray-600">{a.resumen}</Text>
+        <Text className="mt-1 text-sm text-neutral-300">{a.resumen}</Text>
       ) : null}
 
       {a.ingredientes && a.ingredientes.length > 0 && (
-        <View className="mt-3 border-t border-gray-100 pt-2">
+        <View className="mt-3 border-t border-neutral-800 pt-2">
           <Text className="mb-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">
             Ingredientes
           </Text>
-          <Text className="text-xs text-gray-500">{a.ingredientes.join(' · ')}</Text>
+          <Text className="text-xs text-neutral-400">{a.ingredientes.join(' · ')}</Text>
         </View>
       )}
     </View>
@@ -385,7 +385,7 @@ function MacroCelda({
         <Text className={`text-base font-bold ${s.text}`}>
           {value != null ? `${value}${unit}` : '—'}
         </Text>
-        <Text className="text-[10px] uppercase tracking-wider text-gray-500">{label}</Text>
+        <Text className="text-[10px] uppercase tracking-wider text-neutral-400">{label}</Text>
       </View>
     </View>
   );
@@ -393,7 +393,7 @@ function MacroCelda({
 
 const headerOpts = {
   title: 'Asistente nutricional',
-  headerStyle: { backgroundColor: '#4F46E5' },
+  headerStyle: { backgroundColor: '#DC2626' },
   headerTintColor: '#fff',
   headerTitleStyle: { fontWeight: 'bold' as const },
   headerBackTitle: 'Atrás',

@@ -14,6 +14,8 @@ import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { signUp } from '@/api/authApi';
 import { registrarEntrenador } from '@/api/entrenadorApi';
+import { subirImagen, type ImagenLocal } from '@/api/imagenApi';
+import { SelectorFoto } from '@/components/SelectorFoto';
 import { useAuthStore } from '@/store/store';
 
 export default function RegisterEntrenadorScreen() {
@@ -25,6 +27,7 @@ export default function RegisterEntrenadorScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fotoUrl, setFotoUrl] = useState('');
+  const [fotoLocal, setFotoLocal] = useState<ImagenLocal | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,10 +51,18 @@ export default function RegisterEntrenadorScreen() {
     setError(null);
     try {
       const { user, token } = await signUp(email.trim(), password);
+      let fotoFinal = fotoUrl.trim() || undefined;
+      if (fotoLocal) {
+        try {
+          fotoFinal = await subirImagen(fotoLocal, token);
+        } catch {
+          fotoFinal = undefined; // si la subida falla, se registra sin foto
+        }
+      }
       await registrarEntrenador(token, {
         id: user.uid,
         nombre: nombre.trim(),
-        fotoUrl: fotoUrl.trim() || undefined,
+        fotoUrl: fotoFinal,
       });
       setToken(token);
       setUserId(user.uid);
@@ -67,9 +78,9 @@ export default function RegisterEntrenadorScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-neutral-900"
     >
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <Stack.Screen options={{ title: 'Registro de entrenador', headerBackTitle: 'Volver' }} />
 
       <ScrollView
@@ -82,8 +93,8 @@ export default function RegisterEntrenadorScreen() {
             <View className="mb-4 h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600">
               <Ionicons name="barbell" size={34} color="white" />
             </View>
-            <Text className="text-2xl font-bold text-gray-900">Únete como entrenador</Text>
-            <Text className="mt-1 text-sm text-gray-500">
+            <Text className="text-2xl font-bold text-white">Únete como entrenador</Text>
+            <Text className="mt-1 text-sm text-neutral-400">
               Tu solicitud será revisada por un administrador
             </Text>
           </View>
@@ -91,7 +102,7 @@ export default function RegisterEntrenadorScreen() {
           {/* Nombre */}
           <Campo label="Nombre completo *" icon="person-outline">
             <TextInput
-              className="ml-3 flex-1 text-base text-gray-900"
+              className="ml-3 flex-1 text-base text-white"
               placeholder="Tu nombre"
               placeholderTextColor="#9CA3AF"
               value={nombre}
@@ -103,7 +114,7 @@ export default function RegisterEntrenadorScreen() {
           {/* Email */}
           <Campo label="Correo electrónico *" icon="mail-outline">
             <TextInput
-              className="ml-3 flex-1 text-base text-gray-900"
+              className="ml-3 flex-1 text-base text-white"
               placeholder="tu@email.com"
               placeholderTextColor="#9CA3AF"
               keyboardType="email-address"
@@ -117,7 +128,7 @@ export default function RegisterEntrenadorScreen() {
           {/* Password */}
           <Campo label="Contraseña *" icon="lock-closed-outline">
             <TextInput
-              className="ml-3 flex-1 text-base text-gray-900"
+              className="ml-3 flex-1 text-base text-white"
               placeholder="Mínimo 6 caracteres"
               placeholderTextColor="#9CA3AF"
               secureTextEntry={!showPassword}
@@ -128,7 +139,7 @@ export default function RegisterEntrenadorScreen() {
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                 size={20}
-                color="#6B7280"
+                color="#9CA3AF"
               />
             </TouchableOpacity>
           </Campo>
@@ -136,7 +147,7 @@ export default function RegisterEntrenadorScreen() {
           {/* Confirmar contraseña */}
           <Campo label="Confirmar contraseña *" icon="lock-closed-outline">
             <TextInput
-              className="ml-3 flex-1 text-base text-gray-900"
+              className="ml-3 flex-1 text-base text-white"
               placeholder="Repite la contraseña"
               placeholderTextColor="#9CA3AF"
               secureTextEntry={!showConfirm}
@@ -147,29 +158,27 @@ export default function RegisterEntrenadorScreen() {
               <Ionicons
                 name={showConfirm ? 'eye-off-outline' : 'eye-outline'}
                 size={20}
-                color="#6B7280"
+                color="#9CA3AF"
               />
             </TouchableOpacity>
           </Campo>
 
-          {/* Foto URL (opcional) */}
-          <Campo label="URL de foto de perfil (opcional)" icon="image-outline">
-            <TextInput
-              className="ml-3 flex-1 text-base text-gray-900"
-              placeholder="https://..."
-              placeholderTextColor="#9CA3AF"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              value={fotoUrl}
-              onChangeText={setFotoUrl}
+          {/* Foto de perfil (opcional) — desde el dispositivo */}
+          <View className="mb-4">
+            <SelectorFoto
+              label="Foto de perfil (opcional)"
+              circular
+              fotoUrl={fotoUrl}
+              fotoLocal={fotoLocal}
+              onSeleccionar={setFotoLocal}
+              onQuitar={() => { setFotoLocal(null); setFotoUrl(''); }}
             />
-          </Campo>
+          </View>
 
           {/* Info aviso */}
           <View className="mb-6 rounded-xl bg-indigo-50 px-4 py-3">
             <View className="flex-row items-start">
-              <Ionicons name="information-circle-outline" size={18} color="#4F46E5" />
+              <Ionicons name="information-circle-outline" size={18} color="#DC2626" />
               <Text className="ml-2 flex-1 text-xs leading-5 text-indigo-700">
                 Una vez registrado, un administrador revisará tu solicitud. Recibirás acceso completo
                 a la plataforma cuando sea aprobada.
@@ -201,7 +210,7 @@ export default function RegisterEntrenadorScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => router.back()} className="mt-4 items-center py-2">
-            <Text className="text-sm text-gray-500">
+            <Text className="text-sm text-neutral-400">
               ¿Ya tienes cuenta?{' '}
               <Text className="font-semibold text-indigo-600">Inicia sesión</Text>
             </Text>
@@ -223,9 +232,9 @@ function Campo({
 }) {
   return (
     <View className="mb-4">
-      <Text className="mb-2 text-sm font-medium text-gray-700">{label}</Text>
-      <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-        <Ionicons name={icon as any} size={20} color="#6B7280" />
+      <Text className="mb-2 text-sm font-medium text-neutral-200">{label}</Text>
+      <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-3">
+        <Ionicons name={icon as any} size={20} color="#9CA3AF" />
         {children}
       </View>
     </View>

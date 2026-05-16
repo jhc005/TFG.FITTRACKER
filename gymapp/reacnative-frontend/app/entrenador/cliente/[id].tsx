@@ -119,9 +119,9 @@ export default function ClienteDetalle() {
   if (loading) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Cliente', headerStyle: { backgroundColor: '#4F46E5' }, headerTintColor: '#fff' }} />
-        <View className="flex-1 items-center justify-center bg-gray-50">
-          <ActivityIndicator size="large" color="#4F46E5" />
+        <Stack.Screen options={{ title: 'Cliente', headerStyle: { backgroundColor: '#DC2626' }, headerTintColor: '#fff' }} />
+        <View className="flex-1 items-center justify-center bg-black">
+          <ActivityIndicator size="large" color="#DC2626" />
         </View>
       </>
     );
@@ -132,15 +132,15 @@ export default function ClienteDetalle() {
       <Stack.Screen
         options={{
           title: 'Detalle cliente',
-          headerStyle: { backgroundColor: '#4F46E5' },
+          headerStyle: { backgroundColor: '#DC2626' },
           headerTintColor: '#fff',
           headerTitleStyle: { fontWeight: 'bold' },
         }}
       />
 
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-black">
         {/* Tabs */}
-        <View className="flex-row bg-white border-b border-gray-200">
+        <View className="flex-row bg-neutral-900 border-b border-neutral-700">
           {([['dieta', 'nutrition-outline', 'Dieta'], ['progreso', 'stats-chart-outline', 'Progreso']] as [Tab, string, string][]).map(
             ([key, icon, label]) => (
               <TouchableOpacity
@@ -148,7 +148,7 @@ export default function ClienteDetalle() {
                 onPress={() => setTab(key)}
                 className={`flex-1 items-center py-3 border-b-2 ${tab === key ? 'border-indigo-600' : 'border-transparent'}`}
               >
-                <Ionicons name={icon as any} size={18} color={tab === key ? '#4F46E5' : '#9CA3AF'} />
+                <Ionicons name={icon as any} size={18} color={tab === key ? '#DC2626' : '#9CA3AF'} />
                 <Text className={`mt-1 text-xs font-semibold ${tab === key ? 'text-indigo-600' : 'text-gray-400'}`}>
                   {label}
                 </Text>
@@ -181,19 +181,19 @@ export default function ClienteDetalle() {
       {/* Modal añadir receta a dieta */}
       <Modal visible={modalDieta} animationType="slide" transparent onRequestClose={() => setModalDieta(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
-            <Text className="mb-4 text-lg font-bold text-gray-900">Añadir receta al plan</Text>
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
+            <Text className="mb-4 text-lg font-bold text-white">Añadir receta al plan</Text>
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Día de la semana</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Día de la semana</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
               <View className="flex-row gap-2">
                 {DIAS.map((dia) => (
                   <TouchableOpacity
                     key={dia}
                     onPress={() => setDiaSeleccionado(dia)}
-                    className={`rounded-xl px-3 py-2 ${diaSeleccionado === dia ? 'bg-indigo-600' : 'bg-gray-100'}`}
+                    className={`rounded-xl px-3 py-2 ${diaSeleccionado === dia ? 'bg-indigo-600' : 'bg-neutral-800'}`}
                   >
-                    <Text className={`text-xs font-semibold capitalize ${diaSeleccionado === dia ? 'text-white' : 'text-gray-600'}`}>
+                    <Text className={`text-xs font-semibold capitalize ${diaSeleccionado === dia ? 'text-white' : 'text-neutral-300'}`}>
                       {dia}
                     </Text>
                   </TouchableOpacity>
@@ -201,7 +201,7 @@ export default function ClienteDetalle() {
               </View>
             </ScrollView>
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Receta</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Receta</Text>
             <ScrollView className="mb-4 max-h-48">
               {recetas.length === 0 ? (
                 <Text className="text-sm text-gray-400">No tienes recetas creadas.</Text>
@@ -210,21 +210,21 @@ export default function ClienteDetalle() {
                   <TouchableOpacity
                     key={r.id}
                     onPress={() => setRecetaSeleccionada(r.id)}
-                    className={`mb-2 flex-row items-center rounded-xl p-3 ${recetaSeleccionada === r.id ? 'bg-indigo-50 border border-indigo-300' : 'bg-gray-50'}`}
+                    className={`mb-2 flex-row items-center rounded-xl p-3 ${recetaSeleccionada === r.id ? 'bg-indigo-600' : 'bg-neutral-800'}`}
                   >
                     <View className="flex-1">
-                      <Text className="font-semibold text-gray-900">{r.nombre}</Text>
-                      <Text className="text-xs text-gray-400 capitalize">{r.tipo} · {r.calorias_totales} kcal</Text>
+                      <Text className="font-semibold text-white">{r.nombre}</Text>
+                      <Text className="text-xs text-indigo-100 capitalize">{r.tipo} · {r.calorias_totales} kcal</Text>
                     </View>
-                    {recetaSeleccionada === r.id && <Ionicons name="checkmark-circle" size={20} color="#4F46E5" />}
+                    {recetaSeleccionada === r.id && <Ionicons name="checkmark-circle" size={20} color="white" />}
                   </TouchableOpacity>
                 ))
               )}
             </ScrollView>
 
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalDieta(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              <TouchableOpacity onPress={() => setModalDieta(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleAsignarReceta}
@@ -264,7 +264,7 @@ function TabDieta({
     <FlatList
       data={DIAS}
       keyExtractor={(d) => d}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#4F46E5']} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#DC2626']} />}
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       ListHeaderComponent={
         <TouchableOpacity onPress={onAñadir} className="mb-4 flex-row items-center justify-center rounded-2xl bg-indigo-600 py-3 gap-2">
@@ -276,16 +276,16 @@ function TabDieta({
         const entradasDia = dieta.filter((e) => e.diaSemana === dia);
         return (
           <View className="mb-4">
-            <Text className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500 capitalize">{dia}</Text>
+            <Text className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-400 capitalize">{dia}</Text>
             {entradasDia.length === 0 ? (
               <Text className="text-xs text-gray-300 italic pl-1">Sin recetas</Text>
             ) : (
               entradasDia.map((entrada) => {
                 const receta = recetaMap[entrada.recetaId];
                 return (
-                  <View key={entrada.id} className="mb-2 flex-row items-center rounded-xl bg-white p-3 shadow-sm">
+                  <View key={entrada.id} className="mb-2 flex-row items-center rounded-xl bg-neutral-900 p-3 shadow-sm">
                     <View className="flex-1">
-                      <Text className="font-semibold text-gray-900">{receta?.nombre ?? `Receta #${entrada.recetaId}`}</Text>
+                      <Text className="font-semibold text-white">{receta?.nombre ?? `Receta #${entrada.recetaId}`}</Text>
                       {receta && (
                         <Text className="text-xs text-gray-400 capitalize">{receta.tipo} · {receta.calorias_totales} kcal</Text>
                       )}
@@ -318,7 +318,7 @@ function TabProgreso({
     <FlatList
       data={[...registros].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())}
       keyExtractor={(r) => String(r.id)}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#4F46E5']} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#DC2626']} />}
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       ListEmptyComponent={
         <View className="items-center py-12">
@@ -332,14 +332,14 @@ function TabProgreso({
           day: '2-digit', month: 'short', year: 'numeric',
         });
         return (
-          <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm">
+          <View className="mb-3 rounded-2xl bg-neutral-900 p-4 shadow-sm">
             <View className="flex-row items-center justify-between">
-              <Text className="font-semibold text-gray-900">{nombre}</Text>
+              <Text className="font-semibold text-white">{nombre}</Text>
               <Text className="text-xs text-gray-400">{fecha}</Text>
             </View>
             <View className="mt-2 flex-row gap-4">
-              <Text className="text-sm text-gray-600">{reg.pesoLevantado} kg</Text>
-              <Text className="text-sm text-gray-600">{reg.repeticiones} reps</Text>
+              <Text className="text-sm text-neutral-300">{reg.pesoLevantado} kg</Text>
+              <Text className="text-sm text-neutral-300">{reg.repeticiones} reps</Text>
             </View>
           </View>
         );

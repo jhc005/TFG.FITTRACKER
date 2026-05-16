@@ -59,9 +59,9 @@ export default function CodigoEntrenadorScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-neutral-900"
     >
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <Stack.Screen options={{ headerShown: false }} />
 
       <View className="flex-1 justify-center px-8">
@@ -70,19 +70,19 @@ export default function CodigoEntrenadorScreen() {
           <View className="mb-4 h-20 w-20 items-center justify-center rounded-2xl bg-indigo-600 shadow-lg">
             <Ionicons name="link" size={44} color="white" />
           </View>
-          <Text className="text-2xl font-bold text-gray-900">Vincula tu entrenador</Text>
-          <Text className="mt-2 text-center text-sm leading-5 text-gray-500">
+          <Text className="text-2xl font-bold text-white">Vincula tu entrenador</Text>
+          <Text className="mt-2 text-center text-sm leading-5 text-neutral-400">
             Introduce el código de acceso que te ha dado tu entrenador para conectar con él
           </Text>
         </View>
 
         {/* Input código */}
         <View className="mb-2">
-          <Text className="mb-2 text-sm font-medium text-gray-700">Código de acceso</Text>
-          <View className="flex-row items-center rounded-xl border border-gray-200 bg-gray-50 px-4 py-4">
-            <Ionicons name="key-outline" size={20} color="#6B7280" />
+          <Text className="mb-2 text-sm font-medium text-neutral-200">Código de acceso</Text>
+          <View className="flex-row items-center rounded-xl border border-neutral-700 bg-black px-4 py-4">
+            <Ionicons name="key-outline" size={20} color="#9CA3AF" />
             <TextInput
-              className="ml-3 flex-1 text-center text-xl font-bold tracking-widest text-gray-900"
+              className="ml-3 flex-1 text-center text-xl font-bold tracking-widest text-white"
               placeholder="XXXXXXXX"
               placeholderTextColor="#9CA3AF"
               autoCapitalize="characters"
@@ -133,7 +133,7 @@ export default function CodigoEntrenadorScreen() {
 
         {/* Omitir */}
         <TouchableOpacity onPress={handleOmitir} className="items-center py-3">
-          <Text className="text-sm text-gray-500">
+          <Text className="text-sm text-neutral-400">
             Omitir por ahora —{' '}
             <Text className="font-semibold text-indigo-600">ir a mi panel</Text>
           </Text>

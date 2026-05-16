@@ -184,9 +184,9 @@ export default function RutinaDetalle() {
   if (loading) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Rutina', headerStyle: { backgroundColor: '#4F46E5' }, headerTintColor: '#fff' }} />
-        <View className="flex-1 items-center justify-center bg-gray-50">
-          <ActivityIndicator size="large" color="#4F46E5" />
+        <Stack.Screen options={{ title: 'Rutina', headerStyle: { backgroundColor: '#DC2626' }, headerTintColor: '#fff' }} />
+        <View className="flex-1 items-center justify-center bg-black">
+          <ActivityIndicator size="large" color="#DC2626" />
         </View>
       </>
     );
@@ -197,7 +197,7 @@ export default function RutinaDetalle() {
       <Stack.Screen
         options={{
           title: rutina?.nombre ?? 'Rutina',
-          headerStyle: { backgroundColor: '#4F46E5' },
+          headerStyle: { backgroundColor: '#DC2626' },
           headerTintColor: '#fff',
           headerTitleStyle: { fontWeight: 'bold' },
           headerRight: () => (
@@ -209,10 +209,10 @@ export default function RutinaDetalle() {
       />
 
       <FlatList
-        className="flex-1 bg-gray-50"
+        className="flex-1 bg-black"
         data={ejerciciosRutina}
         keyExtractor={(e) => String(e.id)}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#4F46E5']} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={['#DC2626']} />}
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         ListHeaderComponent={
           <View className="mb-4">
@@ -230,7 +230,7 @@ export default function RutinaDetalle() {
               <Text className="font-semibold text-white">Añadir ejercicio</Text>
             </TouchableOpacity>
 
-            <Text className="mt-4 mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">
+            <Text className="mt-4 mb-2 text-xs font-bold uppercase tracking-wide text-neutral-400">
               Ejercicios ({ejerciciosRutina.length})
             </Text>
           </View>
@@ -244,10 +244,10 @@ export default function RutinaDetalle() {
         renderItem={({ item: entrada }) => {
           const ej = ejercicioMap[entrada.ejercicioId];
           return (
-            <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm">
+            <View className="mb-3 rounded-2xl bg-neutral-900 p-4 shadow-sm">
               <View className="flex-row items-start">
                 <View className="flex-1">
-                  <Text className="font-semibold text-gray-900">
+                  <Text className="font-semibold text-white">
                     {ej?.nombre ?? `Ejercicio #${entrada.ejercicioId}`}
                   </Text>
                   {ej?.descripcion ? (
@@ -256,7 +256,7 @@ export default function RutinaDetalle() {
                 </View>
                 <View className="flex-row gap-2 ml-2">
                   <TouchableOpacity onPress={() => abrirEditarEjercicio(entrada)} className="p-1">
-                    <Ionicons name="pencil-outline" size={18} color="#4F46E5" />
+                    <Ionicons name="pencil-outline" size={18} color="#DC2626" />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => handleEliminarEjercicio(entrada)} className="p-1">
                     <Ionicons name="trash-outline" size={18} color="#EF4444" />
@@ -265,11 +265,11 @@ export default function RutinaDetalle() {
               </View>
               <View className="mt-3 flex-row gap-3">
                 <View className="flex-row items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1">
-                  <Ionicons name="repeat-outline" size={14} color="#4F46E5" />
+                  <Ionicons name="repeat-outline" size={14} color="#DC2626" />
                   <Text className="text-xs font-semibold text-indigo-600">{entrada.series} series</Text>
                 </View>
                 <View className="flex-row items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1">
-                  <Ionicons name="flash-outline" size={14} color="#4F46E5" />
+                  <Ionicons name="flash-outline" size={14} color="#DC2626" />
                   <Text className="text-xs font-semibold text-indigo-600">{entrada.repeticiones} reps</Text>
                 </View>
               </View>
@@ -281,32 +281,32 @@ export default function RutinaDetalle() {
       {/* Modal editar rutina */}
       <Modal visible={modalEditarRutina} animationType="slide" transparent onRequestClose={() => setModalEditarRutina(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
-            <Text className="mb-4 text-lg font-bold text-gray-900">Editar rutina</Text>
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
+            <Text className="mb-4 text-lg font-bold text-white">Editar rutina</Text>
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nombre</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Nombre</Text>
             <TextInput
               value={nombreEdit}
               onChangeText={setNombreEdit}
-              className="mb-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900"
+              className="mb-4 rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white"
             />
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Nivel (1–5)</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Nivel (1–5)</Text>
             <View className="mb-6 flex-row gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <TouchableOpacity
                   key={n}
                   onPress={() => setNivelEdit(String(n))}
-                  className={`flex-1 items-center rounded-xl py-3 ${nivelEdit === String(n) ? 'bg-indigo-600' : 'bg-gray-100'}`}
+                  className={`flex-1 items-center rounded-xl py-3 ${nivelEdit === String(n) ? 'bg-indigo-600' : 'bg-neutral-800'}`}
                 >
-                  <Text className={`font-bold ${nivelEdit === String(n) ? 'text-white' : 'text-gray-600'}`}>{n}</Text>
+                  <Text className={`font-bold ${nivelEdit === String(n) ? 'text-white' : 'text-neutral-300'}`}>{n}</Text>
                 </TouchableOpacity>
               ))}
             </View>
 
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalEditarRutina(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              <TouchableOpacity onPress={() => setModalEditarRutina(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleGuardarRutina}
@@ -323,10 +323,10 @@ export default function RutinaDetalle() {
       {/* Modal añadir ejercicio */}
       <Modal visible={modalAñadir} animationType="slide" transparent onRequestClose={() => setModalAñadir(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
-            <Text className="mb-4 text-lg font-bold text-gray-900">Añadir ejercicio</Text>
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
+            <Text className="mb-4 text-lg font-bold text-white">Añadir ejercicio</Text>
 
-            <Text className="mb-2 text-sm font-medium text-gray-700">Ejercicio</Text>
+            <Text className="mb-2 text-sm font-medium text-neutral-200">Ejercicio</Text>
             <FlatList
               data={ejerciciosDisponibles}
               keyExtractor={(e) => String(e.id)}
@@ -335,38 +335,38 @@ export default function RutinaDetalle() {
               renderItem={({ item: ej }) => (
                 <TouchableOpacity
                   onPress={() => setEjercicioSeleccionado(ej.id)}
-                  className={`mb-2 flex-row items-center rounded-xl p-3 ${ejercicioSeleccionado === ej.id ? 'bg-indigo-50 border border-indigo-300' : 'bg-gray-50'}`}
+                  className={`mb-2 flex-row items-center rounded-xl p-3 ${ejercicioSeleccionado === ej.id ? 'bg-indigo-600' : 'bg-neutral-800'}`}
                 >
-                  <Text className="flex-1 font-semibold text-gray-900">{ej.nombre}</Text>
-                  {ejercicioSeleccionado === ej.id && <Ionicons name="checkmark-circle" size={20} color="#4F46E5" />}
+                  <Text className="flex-1 font-semibold text-white">{ej.nombre}</Text>
+                  {ejercicioSeleccionado === ej.id && <Ionicons name="checkmark-circle" size={20} color="white" />}
                 </TouchableOpacity>
               )}
             />
 
             <View className="mb-6 flex-row gap-4">
               <View className="flex-1">
-                <Text className="mb-1 text-sm font-medium text-gray-700">Series</Text>
+                <Text className="mb-1 text-sm font-medium text-neutral-200">Series</Text>
                 <TextInput
                   value={series}
                   onChangeText={setSeries}
                   keyboardType="numeric"
-                  className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-center text-gray-900"
+                  className="rounded-xl border border-neutral-700 bg-black px-4 py-3 text-center text-white"
                 />
               </View>
               <View className="flex-1">
-                <Text className="mb-1 text-sm font-medium text-gray-700">Repeticiones</Text>
+                <Text className="mb-1 text-sm font-medium text-neutral-200">Repeticiones</Text>
                 <TextInput
                   value={reps}
                   onChangeText={setReps}
                   keyboardType="numeric"
-                  className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-center text-gray-900"
+                  className="rounded-xl border border-neutral-700 bg-black px-4 py-3 text-center text-white"
                 />
               </View>
             </View>
 
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalAñadir(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              <TouchableOpacity onPress={() => setModalAñadir(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleAñadirEjercicio}
@@ -383,36 +383,36 @@ export default function RutinaDetalle() {
       {/* Modal editar series/reps de ejercicio */}
       <Modal visible={modalEditarEj} animationType="slide" transparent onRequestClose={() => setModalEditarEj(false)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="rounded-t-3xl bg-white p-6">
-            <Text className="mb-4 text-lg font-bold text-gray-900">Editar ejercicio</Text>
-            <Text className="mb-4 text-sm text-gray-500">
+          <View className="rounded-t-3xl bg-neutral-900 p-6">
+            <Text className="mb-4 text-lg font-bold text-white">Editar ejercicio</Text>
+            <Text className="mb-4 text-sm text-neutral-400">
               {entradaEditando ? (ejercicioMap[entradaEditando.ejercicioId]?.nombre ?? `Ejercicio #${entradaEditando.ejercicioId}`) : ''}
             </Text>
 
             <View className="mb-6 flex-row gap-4">
               <View className="flex-1">
-                <Text className="mb-1 text-sm font-medium text-gray-700">Series</Text>
+                <Text className="mb-1 text-sm font-medium text-neutral-200">Series</Text>
                 <TextInput
                   value={seriesEdit}
                   onChangeText={setSeriesEdit}
                   keyboardType="numeric"
-                  className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-center text-gray-900"
+                  className="rounded-xl border border-neutral-700 bg-black px-4 py-3 text-center text-white"
                 />
               </View>
               <View className="flex-1">
-                <Text className="mb-1 text-sm font-medium text-gray-700">Repeticiones</Text>
+                <Text className="mb-1 text-sm font-medium text-neutral-200">Repeticiones</Text>
                 <TextInput
                   value={repsEdit}
                   onChangeText={setRepsEdit}
                   keyboardType="numeric"
-                  className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-center text-gray-900"
+                  className="rounded-xl border border-neutral-700 bg-black px-4 py-3 text-center text-white"
                 />
               </View>
             </View>
 
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => setModalEditarEj(false)} className="flex-1 items-center rounded-xl border border-gray-200 py-3">
-                <Text className="font-semibold text-gray-600">Cancelar</Text>
+              <TouchableOpacity onPress={() => setModalEditarEj(false)} className="flex-1 items-center rounded-xl border border-neutral-700 py-3">
+                <Text className="font-semibold text-neutral-300">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleGuardarEjercicio}
