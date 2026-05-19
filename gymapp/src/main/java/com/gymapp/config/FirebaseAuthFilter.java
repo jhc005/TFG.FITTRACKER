@@ -23,6 +23,18 @@ public class FirebaseAuthFilter extends OncePerRequestFilter {
 
     private final RoleDetectionService roleDetectionService;
 
+    /**
+     * Las rutas públicas de /api/auth/** (p. ej. verificar-entrenador, usada por
+     * la pantalla de recuperación de contraseña, donde el usuario aún NO tiene
+     * token) no deben pasar por este filtro: si lo hicieran, al no llevar
+     * cabecera Bearer recibirían un 401 y el permitAll() de SecurityConfig nunca
+     * se aplicaría.
+     */
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getServletPath().startsWith("/api/auth/");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

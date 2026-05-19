@@ -47,7 +47,9 @@ export async function enviarRecuperacionEntrenador(email: string): Promise<void>
     await apiClient.post('/api/auth/verificar-entrenador', { email: email.trim() });
     status = 200;
   } catch (e: any) {
-    status = e?.response?.status ?? 0;
+    // Si hay respuesta HTTP usamos su código; si no (timeout, red, backend
+    // caído, CORS…) lo marcamos como -1 para NO confundirlo con un 404.
+    status = e?.response ? e.response.status : -1;
   }
 
   if (status === 200) {
@@ -55,13 +57,21 @@ export async function enviarRecuperacionEntrenador(email: string): Promise<void>
     return;
   }
   if (status === 403) {
-    const err: any = new Error('cuenta_no_activa');
-    err.code = 'cuenta_no_activa';
-    throw err;
+    throw conCodigo('cuenta_no_activa');
   }
-  const err: any = new Error('usuario_no_encontrado');
-  err.code = 'usuario_no_encontrado';
-  throw err;
+  if (status === 404) {
+    throw conCodigo('usuario_no_encontrado');
+  }
+  // Sin respuesta del servidor o error inesperado (5xx, 401, red…):
+  // no afirmamos que el correo no exista, informamos de fallo de servidor.
+  throw conCodigo('error_servidor');
+}
+
+/** Crea un Error con la propiedad `code` que consume traducirError(). */
+function conCodigo(code: string): Error {
+  const err: any = new Error(code);
+  err.code = code;
+  return err;
 }
 
 /**

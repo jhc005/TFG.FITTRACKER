@@ -157,6 +157,8 @@ function traducirError(code: string | undefined): string {
       return 'Tu cuenta de entrenador aún no está activa. Contacta con el administrador.';
     case 'usuario_no_encontrado':
       return 'No existe ninguna cuenta con ese correo electrónico.';
+    case 'error_servidor':
+      return 'No se pudo contactar con el servidor. Comprueba tu conexión e inténtalo de nuevo.';
     case 'auth/invalid-email':
       return 'El correo electrónico no es válido.';
     case 'auth/user-not-found':
